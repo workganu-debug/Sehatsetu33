@@ -1,1681 +1,466 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SehatSetu – Rural Doctor Referral Portal</title>
-<meta name="description" content="SehatSetu — rural doctors refer patients to specialist doctors. Simple, fast, offline-capable.">
-<meta name="theme-color" content="#1565C0">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<!-- PWA: Chrome ka install prompt sabse pehle pakdo, taaki miss na ho -->
-<script>
-window.__pwaDeferredPrompt = null;
-window.addEventListener('beforeinstallprompt', function (e) {
-  e.preventDefault();
-  window.__pwaDeferredPrompt = e;
-  window.dispatchEvent(new CustomEvent('pwa-install-available'));
-});
-</script>
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="SehatSetu">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Video BG Studio — OBS jaisa real background change</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --primary:#1565C0;--primary-d:#0D47A1;--bg:#f1f5f9;--card:#fff;--text:#0f172a;--muted:#64748b;
-  --border:#e2e8f0;--danger:#dc2626;--success:#16a34a;--shadow:0 1px 3px rgba(15,23,42,.08);
+  --bg:#0d1020; --card:#171c2f; --line:#2a3050; --txt:#eef0ff; --muted:#9aa3c7;
+  --accent:#5b8cff; --danger:#ff5b6a;
 }
-html,body{height:100%}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.45}
-h1,h2,h3{line-height:1.25}
-a{color:var(--primary-d)}
-.muted{color:var(--muted)}.small{font-size:12px}.center{text-align:center}
-.mt8{margin-top:8px}.mt16{margin-top:16px}.mb8{margin-bottom:8px}.mb16{margin-bottom:16px}
-.flex{display:flex}.between{justify-content:space-between}.centeralign{align-items:center}.gap8{gap:8px}.gap12{gap:12px}.wrap{flex-wrap:wrap}
-/* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:10px;border:1px solid transparent;font-size:15px;font-weight:800;cursor:pointer;background:#eef2f7;color:var(--text);transition:.15s;font-family:inherit}
-.btn:hover{filter:brightness(.97)}
-.btn-primary{background:var(--primary);color:#fff}.btn-primary:hover{background:var(--primary-d)}
-.btn-outline{border-color:var(--border);background:#fff}.btn-outline:hover{border-color:var(--primary);color:var(--primary-d)}
-.btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{background:#b91c1c}
-.btn-success{background:var(--success);color:#fff}
-.btn-sm{padding:6px 10px;font-size:12px;border-radius:6px}
-.btn-block{width:100%}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-/* forms */
-.label{display:block;font-size:14px;font-weight:800;margin-bottom:7px}
-.req{color:var(--danger)}
-.input{width:100%;padding:11px 14px;border:2px solid #c7d3e2;border-radius:10px;font-size:16px;font-weight:600;font-family:inherit;background:#fff;color:var(--text)}
-.input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(21,101,192,.15)}
-textarea.input{resize:vertical;min-height:80px}
-.input.err{border-color:var(--danger)}
-.err-text{color:var(--danger);font-size:12px;margin-top:4px}
-.form-row{margin-bottom:14px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
-@media(max-width:640px){.form-grid{grid-template-columns:1fr}}
-/* badges */
-.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
-.b-pending{background:#fef3c7;color:#b45309}
-.b-accepted{background:#dbeafe;color:#1d4ed8}
-.b-info{background:#ede9fe;color:#7c3aed}
-.b-declined{background:#fee2e2;color:#b91c1c}
-.b-completed{background:#dcfce7;color:#15803d}
-.b-emergency{background:#fee2e2;color:#b91c1c;animation:pulse 1.4s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
-.b-available{background:#dcfce7;color:#15803d}
-.b-oncall{background:#fef3c7;color:#b45309}
-.b-busy{background:#f1f5f9;color:#64748b}
-.b-verified{background:#dcfce7;color:#15803d}
-.b-unverified{background:#fef3c7;color:#b45309}
-.b-inactive{background:#fee2e2;color:#b91c1c}
-.b-role{background:#bbdefb;color:#0D47A1}
-/* layout */
-.app-shell{display:flex;min-height:100vh}
-.sidebar{width:252px;flex-shrink:0;background:linear-gradient(180deg,#0D47A1,#0B3D91);color:#fff;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
-.side-logo{display:flex;align-items:center;gap:10px;padding:18px 16px;font-size:21px;font-weight:800}
-.side-logo .logo-ic{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:18px}
-.side-user{padding:10px 14px;border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(255,255,255,.12);margin:0 8px 8px;border-radius:8px}
-.side-user .nm{font-weight:800;font-size:15px}
-.side-user .rl{font-size:12px;color:#90caf9;display:flex;gap:6px;align-items:center;margin-top:4px;flex-wrap:wrap}
-.side-nav{padding:6px 10px;display:flex;flex-direction:column;gap:2px}
-.nav-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;color:#bbdefb;cursor:pointer;font-size:15px;font-weight:700}
-.nav-item:hover{background:rgba(255,255,255,.1);color:#fff}
-.nav-item.active{background:rgba(255,255,255,.22);color:#fff;font-weight:800}
-.side-logout{margin-top:auto;padding:12px}
-.main{flex:1;min-width:0;display:flex;flex-direction:column}
-.topbar{background:#fff;border-bottom:1px solid var(--border);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:20}
-.topbar-title{font-size:18px;font-weight:700}
-.topbar-right{display:flex;align-items:center;gap:14px}
-.bell-wrap{position:relative}
-.bell{font-size:20px;background:none;border:none;cursor:pointer;padding:4px;position:relative}
-.bell-badge{position:absolute;top:-2px;right:-4px;background:var(--danger);color:#fff;font-size:10px;font-weight:700;min-width:16px;height:16px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 3px}
-.user-chip{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
-.avatar{width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
-.content{padding:20px;max-width:1280px;width:100%;margin:0 auto}
-/* cards & stats */
-.card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
-.grid{display:grid;gap:14px}
-.grid-4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-.grid-3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
-.grid-2{grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
-.stat-card{display:flex;align-items:center;gap:12px}
-.stat-ic{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
-.stat-num{font-size:22px;font-weight:800}
-.stat-lbl{font-size:12px;color:var(--muted);font-weight:600}
-.bg-teal{background:#bbdefb}.bg-blue{background:#dbeafe}.bg-amber{background:#fef3c7}.bg-red{background:#fee2e2}.bg-green{background:#dcfce7}.bg-purple{background:#ede9fe}
-.section-title{font-size:18px;font-weight:800;margin-bottom:12px}
-/* table */
-.table-wrap{overflow-x:auto;background:#fff;border:1px solid var(--border);border-radius:12px}
-.table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
-.table th{background:#f8fafc;text-align:left;padding:10px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap}
-.table td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
-.table tr:last-child td{border-bottom:none}
-.table tr:hover td{background:#f8fafc}
-/* tabs */
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:16px;overflow-x:auto}
-.tab{padding:9px 14px;cursor:pointer;font-size:14px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;font-weight:500}
-.tab:hover{color:var(--text)}
-.tab.active{color:var(--primary-d);border-bottom-color:var(--primary);font-weight:700}
-.tab .cnt{font-size:11px;background:#f1f5f9;border-radius:999px;padding:1px 7px;margin-left:5px}
-.tab.active .cnt{background:#bbdefb}
-.filter-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
-.filter-bar .input{width:auto;min-width:150px}
-/* wizard */
-.wizard-steps{display:flex;align-items:center;margin-bottom:22px}
-.wstep{display:flex;align-items:center;gap:8px}
-.wstep .dot{width:30px;height:30px;border-radius:50%;background:#e2e8f0;color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
-.wstep .wl{font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
-.wstep.active .dot{background:var(--primary);color:#fff}
-.wstep.active .wl{color:var(--primary-d)}
-.wstep.done .dot{background:var(--success);color:#fff}
-.wline{flex:1;height:2px;background:var(--border);margin:0 10px;min-width:20px}
-.wline.done{background:var(--success)}
-@media(max-width:720px){.wstep .wl{display:none}}
-/* category & specialist cards */
-.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.cat-card{background:#fff;border:2px solid var(--border);border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer;transition:.12s}
-.cat-card:hover{border-color:#90caf9;transform:translateY(-1px)}
-.cat-card.selected{border-color:var(--primary);background:#e8f2fd}
-.cat-ic{font-size:28px}
-.cat-lbl{font-size:13px;font-weight:600;margin-top:6px}
-.cat-spec{font-size:11px;color:var(--muted);margin-top:2px}
-.spec-card{background:#fff;border:2px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
-.spec-card.selected{border-color:var(--primary);background:#e8f2fd}
-.spec-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
-.spec-name{font-size:15px;font-weight:700}
-.spec-q{font-size:13px;color:var(--muted)}
-.spec-meta{font-size:13px;display:flex;flex-direction:column;gap:3px}
-.spec-meta span{display:flex;gap:6px;align-items:center}
-.spec-actions{margin-top:auto;padding-top:8px}
-.avail-row{display:flex;gap:6px;flex-wrap:wrap}
-/* timeline */
-.timeline{list-style:none;margin:0;padding:0}
-.tl-item{position:relative;padding:0 0 16px 26px}
-.tl-item:last-child{padding-bottom:0}
-.tl-item::before{content:'';position:absolute;left:6px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--primary);border:2px solid #bbdefb}
-.tl-item::after{content:'';position:absolute;left:10px;top:18px;bottom:0;width:2px;background:var(--border)}
-.tl-item:last-child::after{display:none}
-.tl-status{font-weight:700;font-size:13.5px}
-.tl-note{font-size:13px;color:var(--muted)}
-.tl-time{font-size:12px;color:var(--muted)}
-/* modal / toast / notif */
-.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:60;display:flex;align-items:flex-start;justify-content:center;padding:24px 14px;overflow-y:auto}
-.modal{background:#fff;border-radius:14px;width:100%;max-width:620px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.25);animation:pop .18s ease}
-.modal.wide{max-width:860px}
-@keyframes pop{from{transform:translateY(8px);opacity:.6}to{transform:none;opacity:1}}
-.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
-.modal-title{font-size:19px;font-weight:800}
-.modal-x{background:#f1f5f9;border:none;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:15px;color:var(--muted);flex-shrink:0}
-.modal-x:hover{background:#e2e8f0;color:var(--text)}
-#toast-root{position:fixed;bottom:18px;right:18px;z-index:100;display:flex;flex-direction:column;gap:8px}
-.toast-item{background:#0f172a;color:#fff;padding:11px 16px;border-radius:10px;font-size:13.5px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:slidein .2s ease;max-width:340px;transition:opacity .3s}
-.toast-item.success{background:#15803d}
-.toast-item.error{background:#b91c1c}
-@keyframes slidein{from{transform:translateX(20px);opacity:0}to{transform:none;opacity:1}}
-.notif-panel{position:absolute;right:0;top:46px;width:330px;max-height:420px;overflow-y:auto;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.18);z-index:40}
-.notif-item{padding:11px 14px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;gap:10px;align-items:flex-start}
-.notif-item:last-child{border-bottom:none}
-.notif-item:hover{background:#f8fafc}
-.notif-item.unread{background:#e8f2fd}
-.notif-ic{font-size:16px}
-.notif-title{font-size:13px;font-weight:700}
-.notif-msg{font-size:12.5px;color:var(--muted);margin-top:2px}
-.notif-time{font-size:11px;color:var(--muted);margin-top:3px}
-.notif-empty{padding:24px;text-align:center;color:var(--muted);font-size:13px}
-/* referral cards */
-.ref-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px;cursor:pointer;transition:.12s}
-.ref-card:hover{border-color:#90caf9;box-shadow:var(--shadow)}
-.ref-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:8px}
-.ref-no{font-weight:700;font-size:13.5px}
-.ref-patient{font-size:15px;font-weight:700}
-.ref-sub{font-size:13px;color:var(--muted);margin-top:2px}
-.ref-foot{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
-.empty{padding:36px;text-align:center;color:var(--muted)}
-.empty .ic{font-size:34px;margin-bottom:8px}
-.consent{border:1px solid var(--border);background:#f8fafc;border-radius:10px;padding:12px;font-size:13px}
-.consent label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
-.consent input{width:17px;height:17px;margin-top:2px;accent-color:var(--primary)}
-.emg-row{display:flex;gap:8px;align-items:center;border:1px solid #fecaca;background:#fef2f2;border-radius:10px;padding:12px;font-size:13.5px;font-weight:600;color:#b91c1c}
-.emg-row input{width:17px;height:17px;accent-color:#dc2626}
-.review-box{background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:13.5px}
-.kv{display:flex;gap:10px;margin-bottom:6px;font-size:13.5px}
-.kv b{min-width:118px;color:var(--muted);font-weight:600;flex-shrink:0}
-.att-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--border);font-size:13px}
-.att-item:last-child{border-bottom:none}
-.msg{padding:9px 12px;border-radius:10px;font-size:13px;margin-bottom:8px;max-width:88%}
-.msg.rd{background:#f1f5f9;border:1px solid var(--border)}
-.msg.sp{background:#e8f2fd;border:1px solid #90caf9}
-.msg .who{font-size:11px;font-weight:700;color:var(--muted);display:block;margin-bottom:2px}
-/* login */
-.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#0D47A1 0%,#0B3D91 55%,#082B62 100%)}
-.login-card{background:#fff;border-radius:16px;padding:28px;width:100%;max-width:410px;box-shadow:0 24px 60px rgba(0,0,0,.3)}
-.brand{text-align:center;margin-bottom:20px}
-.brand-ic{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#1565C0,#0D47A1);color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
-.brand h1{font-size:29px;font-weight:800;letter-spacing:.3px}
-.brand p{color:var(--muted);font-size:13px;margin-top:4px}
-.err-box{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:8px;padding:9px 12px;font-size:13px;margin-bottom:12px}
-.offline-banner{background:#fffbeb;color:#b45309;font-size:12.5px;text-align:center;padding:7px 12px;border-bottom:1px solid #fde68a}
-.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px}
-.bar-track{flex:1;height:10px;background:#e2e8f0;border-radius:6px;overflow:hidden}
-.bar-fill{height:100%;border-radius:6px}
-@media(max-width:900px){
-  .app-shell{flex-direction:column}
-  .sidebar{width:100%;height:auto;position:static}
-  .side-nav{flex-direction:row;overflow-x:auto;padding:8px}
-  .nav-item{white-space:nowrap}
-  .side-user{margin:8px}
-  .side-logout{margin:8px 0 0}
-  .content{padding:14px}
-  .topbar{padding:10px 14px}
-}
-/* ---------- Quick Referral (fast mode) ---------- */
-.qhead{font-weight:700;font-size:15px;margin-bottom:10px}
-.input.big{height:46px;font-size:16px}
-.recent-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-.chip{display:inline-flex;align-items:center;gap:6px;border:2px solid #c7d3e2;background:#fff;border-radius:999px;padding:6px 12px;font-size:13.5px;cursor:pointer;font-weight:800;color:var(--text);font-family:inherit}
-.chip:hover{border-color:var(--primary)}
-.chip.sm{padding:4px 10px;font-size:12px}
-.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:10px}
-.chip.big{padding:10px 14px;font-size:14px;border-radius:12px;justify-content:center}
-.chip.big.sel{background:var(--primary);border-color:var(--primary);color:#fff}
-.opt-toggle{font-size:13px;font-weight:600;color:var(--primary);cursor:pointer;padding:8px 0;user-select:none}
-.qspec{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;background:#fff}
-.qspec:hover{border-color:var(--primary)}
-.qspec.sel{border-color:var(--success);background:#f0fdf4}
-.qs-name{font-weight:800;font-size:16px}
-.qs-sub{font-size:12.5px;color:var(--muted)}
-.qs-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
-.selmark{color:var(--success);font-weight:800;font-size:13px}
-.sendbar{position:sticky;bottom:8px;background:#fff;border:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:14px;box-shadow:0 -4px 16px rgba(0,0,0,.08);z-index:5;margin-top:8px}
-.sb-info{min-width:0}
-.btn-big{height:50px;font-size:16px;padding:0 22px;flex-shrink:0}
-.btn-big.dim{opacity:.55}
-.emg-chip{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--danger);cursor:pointer;font-size:14px}
-.qform .form-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
-@media (max-width:640px){ .sendbar{flex-direction:column;align-items:stretch;text-align:center} .btn-big{width:100%} }
-/* ---------- Plain doctor mode ---------- */
-.twobtn-wrap{max-width:420px;margin:24px auto 0;padding:0 8px}
-.hello{font-size:21px;font-weight:800;margin-bottom:20px;text-align:center}
-.bigbtn{display:block;width:100%;padding:24px;font-size:22px;font-weight:800;border-radius:14px;border:3px solid #c7d3e2;background:#fff;color:var(--text);cursor:pointer;margin-bottom:16px;text-align:left;font-family:inherit}
-.bigbtn.new{background:var(--primary);border-color:var(--primary);color:#fff}
-.bigbtn.old{border-color:var(--primary);color:var(--primary-d)}
-.bigbtn:active{transform:scale(.99)}
-.plain-form{max-width:520px;margin:0 auto}
-.plain-form .label{margin-top:14px}
-.plain-2col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-
-/* ---------- Doctor header card (upar sirf doctor details) ---------- */
-.topbar-left{display:flex;align-items:center;gap:10px;min-width:0}
-.backbtn{background:#fff;border:2px solid #c7d3e2;border-radius:10px;padding:8px 14px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit;color:var(--primary-d);flex-shrink:0}
-.backbtn:active{transform:scale(.98)}
-.side-user.doc-card{display:flex;gap:12px;align-items:center;margin:8px}
-.doc-avatar{width:48px;height:48px;font-size:18px;background:rgba(255,255,255,.2);color:#fff;flex-shrink:0;font-weight:800}
-.doc-info{min-width:0}
-.doc-info .nm{font-weight:800;font-size:16px;color:#fff}
-.doc-q{font-size:13px;color:#bbdefb;font-weight:700;margin:2px 0}
-.doc-reg{font-size:12.5px;color:#fff;font-weight:700;margin:2px 0;opacity:.95}
-.doc-meta{font-size:12.5px;color:#bbdefb;font-weight:600;margin-top:3px}
-@media(max-width:900px){
-  .side-user.doc-card{margin:8px 4px}
-  .doc-meta{display:none}
-  .side-logout{margin:4px 8px 8px}
-  .side-logout .btn{padding:8px}
-}
-
-.plain-form .input{height:50px;font-size:17px;font-weight:700}
-.age-gender-row{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:end}
-.gbtns{display:flex;gap:8px}
-.gbtn{flex:1;padding:14px 4px;border:2px solid #c7d3e2;border-radius:12px;background:#fff;font-weight:800;cursor:pointer;font-family:inherit;font-size:15px;color:var(--text)}
-.gbtn.sel{background:var(--primary);border-color:var(--primary);color:#fff}
-
-/* ---------- PWA Install Bar ---------- */
-.pwa-install-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:55;background:#0f172a;color:#fff;border-radius:14px;padding:12px 14px;display:none;align-items:center;gap:12px;box-shadow:0 12px 32px rgba(15,23,42,.35);max-width:540px;margin:0 auto}
-.pwa-install-bar.show{display:flex}
-.pwa-install-bar img{width:44px;height:44px;border-radius:10px;flex-shrink:0}
-.pwa-install-bar .pwa-txt{flex:1;min-width:0}
-.pwa-install-bar .pwa-tt{font-weight:800;font-size:14px}
-.pwa-install-bar .pwa-sub{font-size:12px;color:#cbd5e1;margin-top:1px}
-.pwa-install-btn{background:#1565C0;color:#fff;border:none;padding:10px 18px;border-radius:10px;font-weight:800;cursor:pointer;font-family:inherit;font-size:14px;flex-shrink:0}
-.pwa-install-btn:hover{background:#0D47A1}
-.pwa-close{background:transparent;border:none;color:#cbd5e1;font-size:18px;cursor:pointer;padding:4px;flex-shrink:0;line-height:1}
-.pwa-ios-tip{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
-.pwa-ios-tip .pwa-sub{color:#b45309}
-.pwa-ios-tip .pwa-close{color:#b45309}
-.pwa-help-overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:210;display:flex;align-items:center;justify-content:center;padding:16px}
-.pwa-help-card{background:#fff;color:#0f172a;border-radius:16px;max-width:450px;width:100%;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.3);max-height:90vh;overflow-y:auto}
-.pwa-help-card h3{font-size:18px;margin-bottom:6px}
-.pwa-help-card ol{margin:12px 0 12px 20px;font-size:14px;line-height:1.6}
-.pwa-help-card .note{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:13px;color:#92400e;margin-top:10px}
-
-@media(min-width:640px){.pwa-install-bar{left:auto;right:18px;margin:0}}
-html.pwa-standalone .pwa-install-bar{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0}
+header .tag{font-size:12px;color:var(--muted)}
+main{display:grid;grid-template-columns:1fr 330px;gap:16px;padding:16px;max-width:1280px;margin:0 auto}
+.stage{position:relative;background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden;aspect-ratio:16/9;min-height:280px}
+#view{width:100%;height:100%;display:block}
+.placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:15px;text-align:center;padding:20px}
+.badge{position:absolute;top:12px;left:12px;background:rgba(255,60,70,.9);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;display:none}
+.badge.on{display:block;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.45}}
+.panel{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 12px}
+button{cursor:pointer;border:1px solid var(--line);background:#232a4a;color:var(--txt);border-radius:9px;padding:9px 10px;font-size:13px;transition:.15s}
+button:hover{border-color:var(--accent)}
+button.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;width:100%;padding:11px}
+button.rec.on{background:var(--danger);border-color:var(--danger);color:#fff}
+button:disabled{opacity:.65;cursor:default}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modes button{padding:11px 6px;font-size:13px}
+.row{display:flex;align-items:center;gap:10px;margin:10px 0}
+.row label{font-size:13px;color:var(--muted);flex:1}
+.row label b{color:var(--txt);font-weight:600}
+input[type=range]{flex:1.6;accent-color:var(--accent)}
+input[type=color]{width:46px;height:32px;border:1px solid var(--line);border-radius:7px;background:#232a4a;padding:2px;cursor:pointer}
+select{background:#232a4a;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px;font-size:13px}
+input[type=file]{font-size:12px;color:var(--muted)}
+.swatches{display:flex;gap:6px}
+.swatch{width:26px;height:26px;border-radius:7px;border:2px solid rgba(255,255,255,.15);cursor:pointer}
+.swatch.active{border-color:#fff}
+.bgs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.bgthumb{aspect-ratio:16/9;border-radius:9px;border:2px solid rgba(255,255,255,.12);cursor:pointer}
+.bgthumb.active{border-color:var(--accent)}
+.status{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5}
+.actions{display:flex;gap:8px}
+.actions button{flex:1}
+.tip{font-size:12.5px;color:var(--muted);line-height:1.65}
+.tip b{color:var(--txt)}
+video{display:none}
+@media(max-width:920px){main{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div id="app"></div>
-<div id="modal-root"></div>
-<div id="toast-root"></div>
-<!-- PWA Install Bar: ye #app ke bahar hai isliye login/re-render par gayab nahi hoga -->
-<div id="pwaInstallBar" class="pwa-install-bar" role="dialog" aria-label="SehatSetu app install karein">
-  <img src="icon-192.png" alt="SehatSetu">
-  <div class="pwa-txt">
-    <div class="pwa-tt">SehatSetu App Install Karein</div>
-    <div class="pwa-sub">Chrome me open karte hi Install dabayein — Play Store ki zaroorat nahi</div>
+<header>
+  <h1>🎥 Video BG Studio</h1>
+  <span class="tag">OBS jaisa real-time background change — AI cutout, replace &amp; blur</span>
+</header>
+
+<main>
+  <div class="stage">
+    <canvas id="view" width="960" height="540"></canvas>
+    <div class="placeholder" id="placeholder">📷 Camera band hai<br><small>Neeche "Camera Start" dabao</small></div>
+    <div class="badge" id="recBadge">⏺ REC</div>
   </div>
-  <button type="button" class="pwa-install-btn" id="pwaInstallBtn">Install</button>
-  <button type="button" class="pwa-close" id="pwaInstallClose" aria-label="Band karein">&#10005;</button>
-</div>
-<div id="pwaIosTip" class="pwa-install-bar pwa-ios-tip" role="dialog" aria-label="iPhone par install kaise karein">
-  <img src="icon-192.png" alt="SehatSetu">
-  <div class="pwa-txt">
-    <div class="pwa-tt">App Install Karein</div>
-    <div class="pwa-sub">Safari me Share (&#8593;) &#8594; <b>Add to Home Screen</b> dabayein</div>
-  </div>
-  <button type="button" class="pwa-close" id="pwaIosClose" aria-label="Band karein">&#10005;</button>
-</div>
-<div id="pwaHelp" class="pwa-help-overlay" style="display:none" role="dialog" aria-label="App install karne ke steps">
-  <div class="pwa-help-card">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
-      <h3>&#128241; SehatSetu Install Karein</h3>
-      <button type="button" class="modal-x" id="pwaHelpClose" aria-label="Band karein">&#10005;</button>
+
+  <div class="panel">
+    <div class="card">
+      <h2>Camera</h2>
+      <button class="primary" id="startBtn">📷 Camera Start</button>
+      <div class="row"><label>Mirror (selfie flip)</label><input type="checkbox" id="mirror" checked></div>
+      <div class="row"><label>Quality</label>
+        <select id="quality">
+          <option value="360">360p · fast</option>
+          <option value="540" selected>540p · balanced</option>
+          <option value="720">720p · sharp</option>
+        </select>
+      </div>
+      <div class="row"><label>Fullscreen preview</label><button id="fsBtn" style="flex:1">⛶ Fullscreen</button></div>
     </div>
-    <p class="muted small">Aapke Chrome me abhi native Install prompt taiyaar nahi hai (kabhi-kabhi Chrome ko page par 1 click + thoda waqt chahiye hota hai). Koi baat nahi — menu se 10 second me install ho jayega:</p>
-    <ol>
-      <li><b>Android Chrome:</b> upar-right <b>&#8942; (3 dots)</b> dabayein &#8594; <b>Install app</b> / <b>Add to Home Screen</b> &#8594; <b>Install</b></li>
-      <li><b>Computer Chrome:</b> <b>&#8942; menu</b> &#8594; <b>Install page as app</b> (ya address bar ke right me install icon)</li>
-      <li><b>iPhone Safari:</b> <b>Share (&#8593;)</b> &#8594; <b>Add to Home Screen</b></li>
-    </ol>
-    <div class="note">&#9888;&#65039; Agar ye file download karke seedha kholi hai (file://), to Chrome install nahi dega. Pehle is <b>index.html ko Netlify / GitHub Pages par host</b> karke mile hue link ko Chrome me kholein — Install bar wahi chalega.</div>
-    <button type="button" class="btn btn-primary btn-block mt16" id="pwaHelpOk">Samajh Gaya</button>
+
+    <div class="card">
+      <h2>Effect Mode</h2>
+      <div class="modes">
+        <button data-mode="original" class="active">Original</button>
+        <button data-mode="ai">✨ AI Background</button>
+        <button data-mode="chroma">🟩 Green Screen</button>
+        <button data-mode="pixel">🟦 Pixelate</button>
+      </div>
+      <div class="status" id="aiBox"></div>
+    </div>
+
+    <div class="card" id="aiCard" style="display:none">
+      <h2>AI Settings</h2>
+      <div class="row"><label>Edge softness <b id="softVal">2</b>px</label><input type="range" id="softness" min="0" max="8" value="2"></div>
+      <div class="status">Softness zyada = edges natural (thoda fuzzy), kam = crisp par hard edge.</div>
+    </div>
+
+    <div class="card" id="chromaCard" style="display:none">
+      <h2>Green Screen Settings</h2>
+      <div class="row">
+        <label>Key color</label>
+        <div class="swatches">
+          <div class="swatch active" data-color="#00b140" style="background:#00b140" title="Green"></div>
+          <div class="swatch" data-color="#00a0ff" style="background:#00a0ff" title="Blue"></div>
+          <div class="swatch" data-color="#ff3b30" style="background:#ff3b30" title="Red"></div>
+        </div>
+        <input type="color" id="keyColor" value="#00b140">
+      </div>
+      <div class="row"><label>Tolerance <b id="tolVal">60</b></label><input type="range" id="tolerance" min="5" max="160" value="60"></div>
+      <div class="row"><label>Softness <b id="featherVal">22</b></label><input type="range" id="feather" min="0" max="90" value="22"></div>
+    </div>
+
+    <div class="card">
+      <h2>Background</h2>
+      <div class="bgs" id="bgGrid"></div>
+      <div class="row"><label>Apni image upload karo</label><input type="file" id="bgFile" accept="image/*"></div>
+      <div class="row"><label>Background blur <b id="blurVal">0</b>px</label><input type="range" id="bgBlur" min="0" max="30" value="0"></div>
+    </div>
+
+    <div class="card">
+      <h2>Capture</h2>
+      <div class="actions">
+        <button id="snapBtn">📸 Photo</button>
+        <button id="recBtn" class="rec">⏺ Record</button>
+      </div>
+      <div class="status" id="fps"></div>
+    </div>
+
+    <div class="card tip">
+      <b>Call mein lagane ke liye (OBS bridge):</b><br>
+      1. OBS → <b>Browser source</b> → URL: <b>http://localhost:8000</b><br>
+      2. OBS → <b>Start Virtual Camera</b><br>
+      3. Zoom / Meet / WhatsApp Desktop me camera → <b>OBS Virtual Camera</b> 🎬<br>
+      <span style="opacity:.85">AI mode ke liye internet chahiye. Green Screen mode bina internet ke chalta hai.</span>
+    </div>
   </div>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</main>
+
+<video id="cam" playsinline autoplay muted></video>
+
 <script>
-// ======================= SehatSetu — Rural Doctor Referral Portal =======================
-// ---------- Utilities ----------
-const $ = s => document.querySelector(s);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const uid = p => p + Math.random().toString(36).slice(2,8) + Date.now().toString(36).slice(-4);
-const now = () => Date.now();
-const DAY = 86400000;
-function ts(daysAgo){ return Date.now() - daysAgo*DAY; }
-function fmtDT(t){ if(!t) return '—'; const d = new Date(t); return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) + ', ' + d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}); }
-function fmtD(t){ if(!t) return '—'; return new Date(t).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); }
-function isoDay(t){ const d = new Date(t); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
-function fmtSize(b){ if(b==null) return ''; if(b<1024) return b+' B'; if(b<1048576) return Math.round(b/1024)+' KB'; return (b/1048576).toFixed(1)+' MB'; }
-function normMobile(m){ let s = String(m||'').replace(/[\s-]/g,''); if(s.startsWith('+')) s = s.slice(1); if(s.startsWith('91') && s.length===12) s = s.slice(2); return s; }
-function validMobile(m){ return /^[6-9]\d{9}$/.test(normMobile(m)); }
-function validAge(a){ if(a===''||a===null||a===undefined) return false; a = Number(a); return Number.isInteger(a) && a>=0 && a<=120; }
-function copyText(t){ if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(()=>toast('Copied','success')); } else { toast('Copy failed','error'); } }
-function initials(n){ n = String(n||'?').replace(/^(Dr\.?|Mr\.?|Mrs\.?|Ms\.?)\s*/i,''); return (n.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase()) || '?'; }
+"use strict";
+const view = document.getElementById("view");
+const vctx = view.getContext("2d");
+const cam = document.getElementById("cam");
+const placeholder = document.getElementById("placeholder");
+const startBtn = document.getElementById("startBtn");
+const snapBtn = document.getElementById("snapBtn");
+const recBtn = document.getElementById("recBtn");
+const fsBtn = document.getElementById("fsBtn");
+const mirrorChk = document.getElementById("mirror");
+const qualitySel = document.getElementById("quality");
+const aiBox = document.getElementById("aiBox");
+const aiCard = document.getElementById("aiCard");
+const chromaCard = document.getElementById("chromaCard");
+const fpsEl = document.getElementById("fps");
+const recBadge = document.getElementById("recBadge");
 
-// ---------- Constants ----------
-const CATEGORIES = [
-  {key:'heart',   label:'Heart Problem',        icon:'❤️', specialty:'Cardiology',       spec:'Cardiologist'},
-  {key:'brain',   label:'Brain / Nerve Problem',icon:'🧠', specialty:'Neurology',        spec:'Neurologist'},
-  {key:'bone',    label:'Bone / Joint Problem', icon:'🦴', specialty:'Orthopedics',      spec:'Orthopedic Doctor'},
-  {key:'skin',    label:'Skin Problem',         icon:'🧴', specialty:'Dermatology',      spec:'Dermatologist'},
-  {key:'eye',     label:'Eye Problem',          icon:'👁️', specialty:'Ophthalmology',    spec:'Eye Specialist'},
-  {key:'stomach', label:'Stomach Problem',      icon:'🤢', specialty:'Gastroenterology', spec:'Gastroenterologist'},
-  {key:'kidney',  label:'Kidney Problem',       icon:'🫘', specialty:'Nephrology',       spec:'Nephrologist'},
-  {key:'child',   label:'Child Health Problem', icon:'🧒', specialty:'Pediatrics',       spec:'Pediatrician'},
-  {key:'ent',     label:'ENT Problem',          icon:'👂', specialty:'ENT',              spec:'ENT Specialist'},
-  {key:'general', label:'General / Other',      icon:'🩺', specialty:'General Medicine', spec:'General Physician'}
+let stream = null, mode = "original", W = 960, H = 540, rafId = null;
+let bgImage = null, bgPreset = "sunset", bgBlur = 0;
+let aiSoft = 2;
+let keyRGB = { r: 0, g: 177, b: 64 }, tolerance = 60, feather = 22;
+
+const fg = document.createElement("canvas"), fctx = fg.getContext("2d");
+const bgc = document.createElement("canvas"), bctx = bgc.getContext("2d");
+const maskC = document.createElement("canvas"), mctx = maskC.getContext("2d");
+const pxc = document.createElement("canvas"), pctx = pxc.getContext("2d");
+
+const presets = [
+  { name: "sunset",  c: ["#ff7e5f", "#feb47b"] },
+  { name: "ocean",   c: ["#0f6ba8", "#2fd2c4"] },
+  { name: "grape",   c: ["#5b2a86", "#d24df0"] },
+  { name: "night",   c: ["#141e30", "#41527a"] },
+  { name: "charcoal",c: ["#232526"] },
+  { name: "navy",    c: ["#1b2a4a"] },
+  { name: "cream",   c: ["#f3ead7"] },
+  { name: "black",   c: ["#0b0b0d"] }
 ];
-const STATUS = {
-  pending:  {label:'Pending',       cls:'b-pending'},
-  accepted: {label:'Accepted',      cls:'b-accepted'},
-  need_info:{label:'Info Required', cls:'b-info'},
-  declined: {label:'Declined',      cls:'b-declined'},
-  completed:{label:'Completed',     cls:'b-completed'}
-};
-const ROLE = { admin:'Admin', rural:'Rural Doctor', specialist:'Specialist Doctor' };
-const NAV = {
-  admin:      [['dashboard','📊','Dashboard'],['rural','👨‍⚕️','Rural Doctors'],['specialists','🩺','Specialist Doctors'],['hospitals','🏥','Hospitals'],['accounts','🔑','Accounts'],['referrals','📋','Referrals']],
-  rural:      [['new','➕','New Refer'],['my','📄','Old Refer']],
-  specialist: [['dashboard','📊','Dashboard'],['inbox','📨','Referrals'],['profile','👤','Profile']]
-};
-const VIEW_TITLES = { dashboard:'Dashboard', rural:'Rural Doctors', specialists:'Specialist Doctors', hospitals:'Hospitals', accounts:'Accounts', referrals:'Referrals', new:'New Refer', my:'Old Refers', specs:'Specialist Doctors', history:'Referral History', profile:'My Profile', inbox:'Referrals Received' };
 
-// ---------- Seed data ----------
-const DB_KEY = 'sehatsetu_db_v1';
-const SESSION_KEY = 'sehatsetu_session_v1';
-const LS_OK = (() => { try { localStorage.setItem('__ls_t','1'); localStorage.removeItem('__ls_t'); return true; } catch(e){ return false; } })();
-
-function seedDB(){
-  const users = [
-    {id:'u-admin', role:'admin', name:'SehatSetu Admin', qualification:'—', address:'Nagpur, Maharashtra', mobile:'9822000000', regNo:'', email:'admin@sehatsetu.in', loginId:'admin', password:'admin123', verified:true, active:true, createdAt:Date.now()}
-  ];
-  return { users:users, hospitals:[], referrals:[], notifications:[], counters:{ref:1} };
+function hexToRgb(hex){
+  const n = parseInt(hex.slice(1), 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+function loadScript(src){
+  return new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = src; s.onload = res; s.onerror = rej;
+    document.head.appendChild(s);
+  });
 }
 
-// ---------- Store / Session ----------
-let db = loadDB() || seedDB();
-let sessionUserId = null;
-// ---------- Supabase sync: saara data Supabase me save hota hai — Admin, Rural Doctor aur Specialist, teeno ek hi file me ----------
-const SUPABASE_URL = 'https://zqkdnxossiqwbewvvqvg.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_sZrNF--QCYhyYGDJLT1e5A_Ioka-pZU'; // publishable (public) key — frontend ke liye hi hai, secret key kabhi yahan na daalein
-const ADMIN_ONLY = false;
-let sb = null;
-let ssOnline = false;
-let ssSnapshot = null;
-let ssSaveTimer = null;
-let ssPullTimer = null;
-let ssSaving = false;
-let ssAgain = false;
-function ssMaps(src){
-  src = src || db;
-  const toMap = arr => { const m = {}; (arr || []).forEach(r => { if (r && r.id) m[r.id] = r; }); return m; };
-  return { users: toMap(src.users), hospitals: toMap(src.hospitals), referrals: toMap(src.referrals), notifications: toMap(src.notifications || []) };
+function setQuality(){
+  H = parseInt(qualitySel.value, 10);
+  W = Math.round(H * 16 / 9);
+  [view, fg, bgc, maskC].forEach(c => { c.width = W; c.height = H; });
+  drawBackground();
 }
-function ssRow(table, item){
-  if (table === 'ss_referrals') return { id: item.id, ref_no: item.refNo || null, rural_doctor_id: item.ruralDoctorId || null, specialist_id: item.specialistId || null, status: item.status || null, data: item };
-  if (table === 'ss_notifications') return { id: item.id, user_id: item.userId || null, data: item };
-  return { id: item.id, data: item };
-}
-function ssSnapshotOf(maps, counters){
-  const snap = { users: {}, hospitals: {}, referrals: {}, notifications: {}, counters: JSON.stringify(counters || {}) };
-  ['users', 'hospitals', 'referrals', 'notifications'].forEach(k => { Object.keys(maps[k]).sort().forEach(id => { snap[k][id] = JSON.stringify(maps[k][id]); }); });
-  return snap;
-}
-function ssDiff(curMap, oldMap){
-  const rows = [];
-  Object.keys(curMap).forEach(id => { const s = JSON.stringify(curMap[id]); if (!oldMap || oldMap[id] !== s) rows.push(curMap[id]); });
-  const gone = oldMap ? Object.keys(oldMap).filter(id => !(id in curMap)) : [];
-  return { rows, gone };
-}
-async function ssPush(){
-  if (!sb || !ssOnline) return;
-  if (ssSaving) { ssAgain = true; return; }
-  ssSaving = true;
-  try {
-    const maps = ssMaps();
-    const old = ssSnapshot || { users: {}, hospitals: {}, referrals: {}, notifications: {}, counters: null };
-    const plan = [['ss_users', maps.users, old.users], ['ss_hospitals', maps.hospitals, old.hospitals], ['ss_referrals', maps.referrals, old.referrals], ['ss_notifications', maps.notifications, old.notifications]];
-    for (const p of plan) {
-      const d = ssDiff(p[1], p[2]);
-      if (d.rows.length) { const r1 = await sb.from(p[0]).upsert(d.rows.map(x => ssRow(p[0], x)), { onConflict: 'id' }); if (r1.error) throw r1.error; }
-      if (d.gone.length) { const r2 = await sb.from(p[0]).delete().in('id', d.gone); if (r2.error) throw r2.error; }
-    }
-    const cs = JSON.stringify(db.counters || {});
-    if (old.counters !== cs) { const r3 = await sb.from('ss_meta').upsert({ key: 'counters', data: db.counters || {} }, { onConflict: 'key' }); if (r3.error) throw r3.error; }
-    ssSnapshot = ssSnapshotOf(maps, db.counters);
-    const el = document.getElementById('ssSyncState');
-    if (el) el.textContent = '☁️ Supabase saved • ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
-  } catch (e) {
-    console.warn('[SehatSetu] Supabase save fail:', e);
-    try { toast('Supabase save nahi hua — internet check karein', 'error'); } catch (_) {}
-  }
-  ssSaving = false;
-  if (ssAgain) { ssAgain = false; ssPush(); }
-}
-async function ssFetchAll(){
-  const res = await Promise.all([
-    sb.from('ss_users').select('data'),
-    sb.from('ss_hospitals').select('data'),
-    sb.from('ss_referrals').select('data'),
-    sb.from('ss_notifications').select('data'),
-    sb.from('ss_meta').select('data').eq('key', 'counters').maybeSingle()
-  ]);
-  for (const r of res) { if (r && r.error) throw r.error; }
-  return {
-    users: (res[0].data || []).map(x => x.data),
-    hospitals: (res[1].data || []).map(x => x.data),
-    referrals: (res[2].data || []).map(x => x.data),
-    notifications: (res[3].data || []).map(x => x.data),
-    counters: (res[4] && res[4].data && res[4].data.data) ? res[4].data.data : { ref: 6 }
-  };
-}
-async function ssPull(){
-  if (!sb || !ssOnline) return;
-  if (ssSaving || ssSaveTimer) { clearTimeout(ssPullTimer); ssPullTimer = setTimeout(ssPull, 2500); return; }
-  try {
-    const remote = await ssFetchAll();
-    if (!remote.users.length) return;
-    const remoteSnap = ssSnapshotOf(ssMaps(remote), remote.counters);
-    const localSnap = ssSnapshotOf(ssMaps(), db.counters);
-    if (JSON.stringify(remoteSnap) !== JSON.stringify(localSnap)) {
-      db = remote;
-      if (LS_OK) { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {} }
-      ssSnapshot = remoteSnap;
-      ssGuardAdminSession();
-      render();
-    }
-  } catch (e) { console.warn('[SehatSetu] Supabase pull fail:', e); }
-}
-function ssSubscribe(){
-  try {
-    const ch = sb.channel('ss-changes');
-    ['ss_users', 'ss_hospitals', 'ss_referrals', 'ss_notifications'].forEach(t => {
-      ch.on('postgres_changes', { event: '*', schema: 'public', table: t }, () => ssPull());
-    });
-    ch.subscribe(st => console.log('[SehatSetu] realtime:', st));
-  } catch (e) { console.warn('[SehatSetu] realtime subscribe fail:', e); }
-  setInterval(() => ssPull(), 30000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) ssPull(); });
-}
-function ssGuardAdminSession(){
-  if (!ADMIN_ONLY) return;
-  try {
-    const u = currentUser();
-    if (u && u.role !== 'admin') { sessionUserId = null; setSession(null); state.view = 'dashboard'; }
-  } catch (e) {}
-}
-async function ssInit(){
-  if (!window.supabase || !window.supabase.createClient) { console.warn('[SehatSetu] Supabase library load nahi hui — local mode'); return; }
-  try {
-    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    const remote = await ssFetchAll();
-    ssOnline = true;
-    if (remote.users.length > 0) {
-      db = remote;
-      if (LS_OK) { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {} }
-      ssSnapshot = ssSnapshotOf(ssMaps(), db.counters);
-      ssGuardAdminSession();
-      render();
-      console.log('[SehatSetu] Supabase se data load:', db.users.length, 'users,', db.referrals.length, 'referrals');
+
+function drawBackground(){
+  bctx.save();
+  bctx.clearRect(0, 0, W, H);
+  bctx.filter = bgBlur > 0 ? "blur(" + bgBlur + "px)" : "none";
+  if (bgImage){
+    const ir = bgImage.width / bgImage.height, cr = W / H;
+    let dw, dh;
+    if (ir > cr){ dh = H; dw = H * ir; } else { dw = W; dh = W / ir; }
+    bctx.drawImage(bgImage, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  } else {
+    const p = (presets.find(x => x.name === bgPreset) || presets[0]).c;
+    if (p.length === 1){
+      bctx.fillStyle = p[0];
+      bctx.fillRect(0, 0, W, H);
     } else {
-      ssSnapshot = null;
-      await ssPush();
-      console.log('[SehatSetu] Seed data Supabase me upload ho gaya');
+      const g = bctx.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, p[0]); g.addColorStop(1, p[1]);
+      bctx.fillStyle = g;
+      bctx.fillRect(0, 0, W, H);
     }
-    const el = document.getElementById('ssSyncState');
-    if (el) el.textContent = '☁️ Supabase connected';
-    ssSubscribe();
-  } catch (e) {
-    console.warn('[SehatSetu] Supabase connect fail — local mode chalega:', e);
-    sb = null; ssOnline = false;
+  }
+  bctx.restore();
+}
+
+function applyChroma(){
+  const img = fctx.getImageData(0, 0, W, H);
+  const d = img.data;
+  const kr = keyRGB.r, kg = keyRGB.g, kb = keyRGB.b;
+  const tol = tolerance, soft = Math.max(1, feather);
+  for (let i = 0; i < d.length; i += 4){
+    const dr = d[i] - kr, dg = d[i + 1] - kg, db = d[i + 2] - kb;
+    const dist = Math.sqrt(dr * dr + dg * dg + db * db);
+    if (dist <= tol) d[i + 3] = 0;
+    else if (dist <= tol + soft) d[i + 3] = Math.round(255 * (dist - tol) / soft);
+  }
+  fctx.putImageData(img, 0, 0);
+}
+
+/* ---------- AI segmentation (MediaPipe, CDN) ---------- */
+let aiSeg = null, aiMask = null, aiSending = false, aiFailed = false, aiReady = false;
+
+async function ensureAI(){
+  if (aiSeg || aiFailed) return;
+  aiBox.textContent = "✨ AI model load ho raha hai… (internet chahiye, thoda wait)";
+  try{
+    await loadScript("https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/selfie_segmentation.js");
+    aiSeg = new SelfieSegmentation({
+      locateFile: f => "https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation/" + f
+    });
+    aiSeg.setOptions({ modelSelection: 1, selfieMode: mirrorChk.checked });
+    aiSeg.onResults(res => { aiMask = res.segmentationMask; aiReady = true; });
+    aiBox.textContent = "✨ AI ready! Background replace/blur dono try karo.";
+  }catch(e){
+    aiFailed = true;
+    aiBox.textContent = "⚠️ AI model load nahi hua (internet check karo). Green Screen mode fully offline chalta hai.";
   }
 }
-function loadDB(){ try{ const raw = localStorage.getItem(DB_KEY); if(raw) return JSON.parse(raw); }catch(e){} return null; }
-function saveDB(){
-  if (LS_OK) { try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {} }
-  if (!sb || !ssOnline) return;
-  clearTimeout(ssSaveTimer);
-  ssSaveTimer = setTimeout(ssPush, 500);
-}
-function resetDB(){ db = seedDB(); saveDB(); }
-function loadSession(){ try{ sessionUserId = localStorage.getItem(SESSION_KEY); }catch(e){} }
-function setSession(id){ sessionUserId = id; try{ if(id) localStorage.setItem(SESSION_KEY,id); else localStorage.removeItem(SESSION_KEY); }catch(e){} }
 
-// ---------- Lookups ----------
-function cat(key){ return CATEGORIES.find(c=>c.key===key) || CATEGORIES[CATEGORIES.length-1]; }
-function userById(id){ return db.users.find(u=>u.id===id); }
-function hospById(id){ return db.hospitals.find(h=>h.id===id); }
-function currentUser(){ return userById(sessionUserId); }
-function specsByCat(key){ return db.users.filter(u=>u.role==='specialist' && u.active && u.specialty===key); }
-function notifsFor(uid){ return db.notifications.filter(n=>n.userId===uid).sort((a,b)=>b.at-a.at); }
-function unreadCount(uid){ return db.notifications.filter(n=>n.userId===uid && !n.read).length; }
-function nextRefNo(){ const y = new Date().getFullYear(); return 'REF-'+y+'-'+String(db.counters.ref++).padStart(4,'0'); }
-function notify(userId, title, message, type, refId){ db.notifications.unshift({id:uid('n'), userId:userId, title:title, message:message, type:type||'info', refId:refId||null, read:false, at:now()}); }
-function statusBadge(st){ const s = STATUS[st] || STATUS.pending; return '<span class="badge '+s.cls+'">'+s.label+'</span>'; }
-function emgBadge(){ return '<span class="badge b-emergency">🚨 Emergency</span>'; }
-function refStats(list){ const s = {pending:0, accepted:0, need_info:0, declined:0, completed:0, emergency:0, total:list.length}; list.forEach(r=>{ if(STATUS[r.status]) s[r.status]++; if(r.emergency) s.emergency++; }); return s; }
-// ======================= UI Helpers =======================
-function toast(msg, type){
-  const root = $('#toast-root'); if(!root) return;
-  const el = document.createElement('div');
-  el.className = 'toast-item ' + (type||'');
-  el.textContent = msg;
-  root.appendChild(el);
-  setTimeout(()=>{ el.style.opacity='0'; setTimeout(()=>el.remove(), 300); }, 2800);
-}
-function openModal(html, wide){ $('#modal-root').innerHTML = '<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal'+(wide?' wide':'')+'">'+html+'</div></div>'; }
-function closeModal(){ $('#modal-root').innerHTML=''; }
-
-// ======================= Global State =======================
-const state = { view:'dashboard', draft:null, ruralQ:'', myTab:'all', inboxTab:'all',
-  specFilter:{q:'', cat:'all', city:'all', avail:'all'},
-  adminRefs:{q:'', status:'all', emergency:'all', category:'all'} };
-
-// ======================= Navigation & Shell =======================
-function go(view){ state.view = view; render(); window.scrollTo(0,0); }
-function render(){
-  const u = currentUser();
-  const app = $('#app');
-  if(!u){ app.innerHTML = loginHTML(); }
-  else { app.innerHTML = appShellHTML(u); renderView(); }
-}
-function renderView(){
-  const u = currentUser(); const el = $('#view'); if(!el) return;
-  let html = '';
-  if(u.role === 'admin') html = adminViewHTML(state.view);
-  else if(u.role === 'rural') html = ruralViewHTML(state.view);
-  else html = specViewHTML(state.view);
-  el.innerHTML = html;
-}
-function appShellHTML(u){
-  const nav = NAV[u.role].map(function(n){
-    return '<div class="nav-item '+(state.view===n[0]?'active':'')+'" onclick="go(\''+n[0]+'\')"><span>'+n[1]+'</span><span>'+n[2]+'</span></div>';
-  }).join('');
-  const isRural = u.role === 'rural';
-  const sideUser = isRural
-    ? '<div class="side-user doc-card"><div class="avatar doc-avatar">'+esc(initials(u.name))+'</div>'
-      +'<div class="doc-info"><div class="nm">'+esc(u.name)+'</div>'
-      +'<div class="doc-q">'+esc(u.qualification)+'</div>'
-      +(u.regNo?'<div class="doc-reg">Reg. No. '+esc(u.regNo)+'</div>':'')
-      +'<div class="rl">'+(u.verified?'<span class="badge b-verified">✓ Verified</span>':'<span class="badge b-unverified">Pending</span>')+'</div>'
-      +'<div class="doc-meta">📱 '+esc(u.mobile)+'</div></div></div>'
-    : '<div class="side-user"><div class="nm">'+esc(u.name)+'</div><div class="rl"><span class="badge b-role">'+ROLE[u.role]+'</span>'+(u.verified?'<span class="badge b-verified">✓ Verified</span>':'<span class="badge b-unverified">Pending</span>')+'</div></div>';
-  const navHtml = isRural ? '' : '<nav class="side-nav">'+nav+'</nav>';
-  const backBtn = (isRural && state.view!=='dashboard') ? '<button class="backbtn" onclick="go(\'dashboard\')">◀ Back</button>' : '';
-  return '<div class="app-shell">'
-    +'<aside class="sidebar">'
-    +'<div class="side-logo"><span class="logo-ic" style="background:#fff;color:#c62828">✚</span><span>SehatSetu</span></div>'
-    +sideUser
-    +navHtml
-    +'<div class="side-logout"><div id="ssSyncState" style="color:#90caf9;font-size:11px;text-align:center;margin:6px 0">☁️ Supabase…</div><button class="btn btn-block" style="background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.25)" onclick="doLogout()">Logout</button></div>'
-    +'</aside>'
-    +'<div class="main">'
-    +'<header class="topbar"><div class="topbar-left">'+backBtn+'<div class="topbar-title">'+(VIEW_TITLES[state.view]||'Dashboard')+'</div></div>'
-    +'<div class="topbar-right">'
-    +(u.role !== 'admin' ? bellHTML(u) : '')
-    +'<div class="user-chip" onclick="go(\'profile\')" style="cursor:pointer" title="Profile"><div class="avatar">'+esc(initials(u.name))+'</div><span class="muted">'+esc(u.name)+'</span></div>'
-    +'</div></header>'
-    +(LS_OK ? '' : '<div class="offline-banner">Offline mode: changes will be saved on this device only.</div>')
-    +'<div class="content" id="view"></div>'
-    +'</div></div>';
-}
-function bellHTML(u){
-  const c = unreadCount(u.id);
-  return '<div class="bell-wrap"><button class="bell" onclick="toggleNotif(event)">🔔</button>'
-    +(c ? '<span class="bell-badge">'+c+'</span>' : '')
-    +'<div id="notifPanel" class="notif-panel" style="display:none"></div></div>';
-}
-function toggleNotif(e){
-  if(e) e.stopPropagation();
-  const p = $('#notifPanel'); if(!p) return;
-  if(p.style.display === 'none'){ p.innerHTML = notifListHTML(); p.style.display = 'block'; }
-  else p.style.display = 'none';
-}
-function notifListHTML(){
-  const u = currentUser(); if(!u) return '';
-  const list = notifsFor(u.id);
-  let h = '<div class="flex between centeralign gap8" style="padding:10px 14px;border-bottom:1px solid var(--border)"><b style="font-size:13px">Notifications</b><button class="btn btn-sm btn-outline" onclick="markAllRead(event)">Mark all read</button></div>';
-  if(!list.length) return h + '<div class="notif-empty">No notifications</div>';
-  const icons = {emergency:'🚨', referral_new:'📨', accepted:'✅', declined:'⛔', need_info:'❓', completed:'📝'};
-  h += list.map(function(n){
-    return '<div class="notif-item '+(n.read?'':'unread')+'" onclick="openNotif(\''+n.id+'\')">'
-      +'<div class="notif-ic">'+(icons[n.type]||'🔔')+'</div>'
-      +'<div><div class="notif-title">'+esc(n.title)+'</div><div class="notif-msg">'+esc(n.message)+'</div><div class="notif-time">'+fmtDT(n.at)+'</div></div></div>';
-  }).join('');
-  return h;
-}
-function markAllRead(e){
-  if(e) e.stopPropagation();
-  const u = currentUser(); if(!u) return;
-  db.notifications.forEach(n=>{ if(n.userId === u.id) n.read = true; });
-  saveDB(); render();
-}
-function openNotif(id){
-  const n = db.notifications.find(x=>x.id===id);
-  if(n){ n.read = true; saveDB(); }
-  const panel = $('#notifPanel'); if(panel) panel.style.display = 'none';
-  if(n && n.refId){ openReferralModal(n.refId); }
-  else render();
+function applyAIMask(){
+  if (!aiMask) return;
+  mctx.save();
+  mctx.clearRect(0, 0, W, H);
+  mctx.filter = aiSoft > 0 ? "blur(" + aiSoft + "px)" : "none";
+  mctx.drawImage(aiMask, 0, 0, W, H);
+  mctx.restore();
+  const img = fctx.getImageData(0, 0, W, H);
+  const m = mctx.getImageData(0, 0, W, H);
+  const d = img.data, md = m.data;
+  for (let i = 0; i < d.length; i += 4){
+    d[i + 3] = md[i];
+  }
+  fctx.putImageData(img, 0, 0);
 }
 
-// ======================= Login =======================
-function loginHTML(){
-  return '<div class="login-wrap"><div class="login-card">'
-    +'<div class="brand"><div class="brand-ic">✚</div><h1>SehatSetu</h1><p>Rural Doctor Referral Portal</p></div>'
-    +'<div id="loginErr"></div>'
-    +'<div class="form-row"><label class="label">Login ID</label><input class="input" id="loginId" autocomplete="username" placeholder="Enter your Login ID"></div>'
-    +'<div class="form-row"><label class="label">Password</label><input class="input" id="loginPass" type="password" autocomplete="current-password" placeholder="••••••••" onkeydown="if(event.key===\'Enter\')doLogin()"></div>'
-    +'<button class="btn btn-primary btn-block" onclick="doLogin()">Login</button>'
-    +'<p class="muted center small mt16">Please contact your administrator for login credentials.</p>'
-    +'</div></div>';
+function applyPixelate(){
+  const s = Math.max(6, Math.round(W / 90));
+  pxc.width = Math.max(1, Math.floor(W / s));
+  pxc.height = Math.max(1, Math.floor(H / s));
+  pctx.drawImage(fg, 0, 0, pxc.width, pxc.height);
+  fctx.save();
+  fctx.imageSmoothingEnabled = false;
+  fctx.clearRect(0, 0, W, H);
+  fctx.drawImage(pxc, 0, 0, W, H);
+  fctx.restore();
 }
-function doLogin(){
-  const lid = ($('#loginId').value||'').trim().toLowerCase();
-  const pass = $('#loginPass').value||'';
-  const err = $('#loginErr');
-  err.innerHTML = '';
-  if(!lid || !pass){ err.innerHTML = '<div class="err-box">Enter both Login ID and password.</div>'; return; }
-  const u = db.users.find(x=>x.loginId.toLowerCase() === lid);
-  if(!u){ err.innerHTML = '<div class="err-box">Invalid Login ID.</div>'; return; }
-  if(!u.active){ err.innerHTML = '<div class="err-box">This account is deactivated. Contact the admin.</div>'; return; }
-  if(u.password !== pass){ err.innerHTML = '<div class="err-box">Incorrect password.</div>'; return; }
-  // (index.html me saare roles login kar sakte hain — pehle jaisa hi)
-  setSession(u.id);
-  state.view = 'dashboard';
-  render();
-  toast('Welcome, ' + u.name, 'success');
+
+/* ---------- main loop ---------- */
+let lastFpsT = 0, frames = 0;
+function loop(){
+  rafId = requestAnimationFrame(loop);
+  if (!cam.videoWidth) return;
+
+  frames++;
+  const now = performance.now();
+  if (now - lastFpsT >= 1000){
+    fpsEl.textContent = "FPS: " + frames + " · " + W + "×" + H + " · mode: " + mode;
+    frames = 0; lastFpsT = now;
+  }
+
+  if (mode === "ai" && aiSeg && !aiSending){
+    aiSending = true;
+    aiSeg.send({ image: cam }).catch(() => {}).then(() => { aiSending = false; });
+  }
+
+  fctx.save();
+  fctx.clearRect(0, 0, W, H);
+  if (mirrorChk.checked){ fctx.translate(W, 0); fctx.scale(-1, 1); }
+  fctx.drawImage(cam, 0, 0, W, H);
+  fctx.restore();
+
+  if (mode === "chroma") applyChroma();
+  else if (mode === "ai" && aiReady) applyAIMask();
+  else if (mode === "pixel") applyPixelate();
+
+  vctx.clearRect(0, 0, W, H);
+  vctx.drawImage(bgc, 0, 0);
+  vctx.drawImage(fg, 0, 0);
 }
-function doLogout(){ setSession(null); state.view = 'dashboard'; render(); toast('Logged out'); }
-// ======================= ADMIN VIEWS =======================
-function adminViewHTML(v){
-  switch(v){
-    case 'rural': return vAdminRural();
-    case 'specialists': return vAdminSpecs();
-    case 'hospitals': return vAdminHosp();
-    case 'accounts': return vAdminAccounts();
-    case 'referrals': return vAdminRefs();
-    default: return vAdminDash();
+
+/* ---------- camera ---------- */
+async function start(){
+  if (stream) return;
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
+      audio: false
+    });
+  }catch(e){
+    alert("Camera access nahi mila ⚠️\n" + e.message + "\n\nPage localhost/https pe khula ho tabhi camera chalega.");
+    return;
+  }
+  cam.srcObject = stream;
+  await cam.play();
+  placeholder.style.display = "none";
+  startBtn.textContent = "✅ Camera On";
+  startBtn.disabled = true;
+  setQuality();
+  if (!rafId) loop();
+}
+
+/* ---------- photo + video capture ---------- */
+function snapshot(){
+  const a = document.createElement("a");
+  a.download = "video-bg-" + new Date().toISOString().replace(/[:.]/g, "-") + ".png";
+  a.href = view.toDataURL("image/png");
+  a.click();
+}
+
+let recorder = null, chunks = [];
+function toggleRecord(){
+  if (!recorder){
+    if (!view.captureStream){ alert("Is browser me recording support nahi hai. Chrome/Edge use karo."); return; }
+    recorder = new MediaRecorder(view.captureStream(30), { mimeType: "video/webm" });
+    chunks = [];
+    recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, { type: "video/webm" });
+      const a = document.createElement("a");
+      a.download = "video-bg-" + new Date().toISOString().replace(/[:.]/g, "-") + ".webm";
+      a.href = URL.createObjectURL(blob);
+      a.click();
+      recorder = null;
+      recBtn.classList.remove("on");
+      recBtn.textContent = "⏺ Record";
+      recBadge.classList.remove("on");
+    };
+    recorder.start();
+    recBtn.classList.add("on");
+    recBtn.textContent = "⏹ Stop";
+    recBadge.classList.add("on");
+  }else{
+    recorder.stop();
   }
 }
-function statCard(ic, bg, num, lbl){
-  return `<div class="card stat-card"><div class="stat-ic ${bg}">${ic}</div><div><div class="stat-num">${num}</div><div class="stat-lbl">${lbl}</div></div></div>`;
-}
-function vAdminDash(){
-  const s = refStats(db.referrals);
-  const rc = db.users.filter(u=>u.role==='rural' && u.active).length;
-  const sc = db.users.filter(u=>u.role==='specialist' && u.active).length;
-  const hc = db.hospitals.length;
-  const total = db.referrals.length || 1;
-  const bars = [
-    ['Pending','#d97706',s.pending],['Accepted','#2563eb',s.accepted],['Info Required','#7c3aed',s.need_info],
-    ['Declined','#dc2626',s.declined],['Completed','#16a34a',s.completed]
-  ].map(b=>`<div class="bar-row"><span style="min-width:96px;font-weight:600">${b[0]}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(b[2]/total*100)}%;background:${b[1]}"></div></div><span class="muted">${b[2]}</span></div>`).join('');
-  const recent = db.referrals.slice().sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,6);
-  return `<div class="section-title mb16">Dashboard</div>`
-  +`<div class="grid grid-4 mb16">`
-  +statCard('👨‍⚕️','bg-teal',rc,'Rural Doctors')
-  +statCard('🩺','bg-blue',sc,'Specialist Doctors')
-  +statCard('🏥','bg-purple',hc,'Hospitals')
-  +statCard('📋','bg-amber',s.total,'Total Referrals')
-  +statCard('⏳','bg-amber',s.pending,'Pending')
-  +statCard('🚨','bg-red',s.emergency,'Emergency')
-  +`</div>`
-  +`<div class="grid grid-2">`
-  +`<div class="card"><div class="section-title">Referral Status</div>${bars}</div>`
-  +`<div class="card"><div class="section-title">Recent Referrals</div>${recent.length ? recent.map(r=>`<div class="att-item"><span>${esc(r.refNo)} — ${esc(r.patient.name)} <span class="muted">(${esc(cat(r.problemCategory).label)})</span></span><span class="flex gap8 centeralign">${statusBadge(r.status)}${r.emergency?emgBadge():''}</span></div>`).join('') : '<div class="empty">No referrals</div>'}</div>`
-  +`</div>`;
-}
-function ruralRowsHTML(){
-  const q = (state.ruralQ||'').toLowerCase();
-  const list = db.users.filter(u=>u.role==='rural' && (u.name.toLowerCase().includes(q) || String(u.mobile).includes(q) || u.loginId.toLowerCase().includes(q)));
-  if(!list.length) return '<tr><td colspan="9" class="center muted" style="padding:24px">No rural doctors found</td></tr>';
-  return list.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.qualification)}</td><td>${esc(u.address)}</td><td>${esc(u.mobile)}</td><td>${esc(u.regNo||'—')}</td><td>${esc(u.loginId)}</td>`
-    +`<td>${u.verified?'<span class="badge b-verified">✓ Verified</span>':'<span class="badge b-unverified">Pending</span>'}</td>`
-    +`<td>${u.active?'<span class="badge b-available">Active</span>':'<span class="badge b-inactive">Inactive</span>'}</td>`
-    +`<td><button class="btn btn-sm btn-outline" onclick="openUserForm('rural','${u.id}')">Edit</button> <button class="btn btn-sm btn-outline" onclick="toggleVerify('${u.id}')">${u.verified?'Unverify':'Verify'}</button> <button class="btn btn-sm btn-outline" onclick="openResetPwd('${u.id}')">Reset Pwd</button> <button class="btn btn-sm btn-danger" onclick="adminDeleteUser('${u.id}')">Delete</button> <button class="btn btn-sm ${u.active?'btn-danger':'btn-success'}" onclick="toggleActive('${u.id}')">${u.active?'Deactivate':'Activate'}</button></td></tr>`).join('');
-}
-function vAdminRural(){
-  return `<div class="flex between centeralign wrap gap12 mb16"><div><div class="section-title" style="margin:0">Rural Doctors</div><div class="muted small">Onboarding: Name, Qualification, Clinic/Hospital Address and Mobile are <b>mandatory</b>; Medical Reg. No. and Email are optional.</div></div><button class="btn btn-primary" onclick="openUserForm('rural')">＋ Add Rural Doctor</button></div>`
-  +`<div class="filter-bar"><input class="input" style="max-width:280px" placeholder="🔍 Naam / mobile / login ID" value="${esc(state.ruralQ||'')}" oninput="state.ruralQ=this.value;document.getElementById('ruralRows').innerHTML=ruralRowsHTML()"></div>`
-  +`<div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>Qualification</th><th>Address</th><th>Mobile</th><th>Reg. No.</th><th>Login ID</th><th>Verified</th><th>Status</th><th>Actions</th></tr></thead><tbody id="ruralRows">${ruralRowsHTML()}</tbody></table></div>`;
-}
-function specRowsHTML(){
-  const q = (state.specQ||'').toLowerCase();
-  const list = db.users.filter(u=>u.role==='specialist' && (u.name.toLowerCase().includes(q) || u.loginId.toLowerCase().includes(q) || String(u.mobile).includes(q)));
-  if(!list.length) return '<tr><td colspan="11" class="center muted" style="padding:24px">No specialists found</td></tr>';
-  return list.map(u=>{
-    const h = hospById(u.hospitalId);
-    const av = u.availability==='Available' ? 'b-available' : (u.availability==='On Call' ? 'b-oncall' : 'b-busy');
-    return `<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.qualification)}</td><td>${cat(u.specialty).icon} ${esc(cat(u.specialty).spec)}</td><td>${esc(h?h.name:'—')}</td><td>${esc(u.city||'—')}</td><td>${u.experience} yrs</td><td><span class="badge ${av}">${esc(u.availability)}</span></td><td>${esc(u.loginId)}</td>`
-    +`<td>${u.verified?'<span class="badge b-verified">✓ Verified</span>':'<span class="badge b-unverified">Pending</span>'}</td>`
-    +`<td>${u.active?'<span class="badge b-available">Active</span>':'<span class="badge b-inactive">Inactive</span>'}</td>`
-    +`<td><button class="btn btn-sm btn-outline" onclick="openUserForm('specialist','${u.id}')">Edit</button> <button class="btn btn-sm btn-outline" onclick="toggleVerify('${u.id}')">${u.verified?'Unverify':'Verify'}</button> <button class="btn btn-sm btn-outline" onclick="openResetPwd('${u.id}')">Reset Pwd</button> <button class="btn btn-sm btn-danger" onclick="adminDeleteUser('${u.id}')">Delete</button></td></tr>`;
-  }).join('');
-}
-function vAdminSpecs(){
-  return `<div class="flex between centeralign wrap gap12 mb16"><div><div class="section-title" style="margin:0">Specialist Doctors</div><div class="muted small">Onboard with specialty, experience, hospital, city and availability.</div></div><button class="btn btn-primary" onclick="openUserForm('specialist')">＋ Add Specialist</button></div>`
-  +`<div class="filter-bar"><input class="input" style="max-width:280px" placeholder="🔍 Naam / login ID / mobile" value="${esc(state.specQ||'')}" oninput="state.specQ=this.value;document.getElementById('specRows').innerHTML=specRowsHTML()"></div>`
-  +`<div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>Qualification</th><th>Specialty</th><th>Hospital</th><th>City</th><th>Exp.</th><th>Availability</th><th>Login ID</th><th>Verified</th><th>Status</th><th>Actions</th></tr></thead><tbody id="specRows">${specRowsHTML()}</tbody></table></div>`;
-}
-function vAdminHosp(){
-  return `<div class="flex between centeralign wrap gap12 mb16"><div class="section-title" style="margin:0">Hospitals</div><button class="btn btn-primary" onclick="openHospForm()">＋ Add Hospital</button></div>`
-  +`<div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>City</th><th>Address</th><th>Linked Doctors</th><th>Actions</th></tr></thead><tbody>`
-  + db.hospitals.map(h=>{
-      const n = db.users.filter(u=>u.hospitalId===h.id).length;
-      return `<tr><td><b>${esc(h.name)}</b></td><td>${esc(h.city)}</td><td>${esc(h.address)}</td><td>${n}</td><td><button class="btn btn-sm btn-outline" onclick="openHospForm('${h.id}')">Edit</button> <button class="btn btn-sm btn-danger" onclick="deleteHospital('${h.id}')">Delete</button></td></tr>`;
-    }).join('')
-  +`</tbody></table></div>`;
-}
-function accountRowsHTML(){
-  const q = (state.accQ||'').toLowerCase();
-  const list = db.users.filter(u=>(u.name.toLowerCase().includes(q) || u.loginId.toLowerCase().includes(q) || String(u.mobile).includes(q)));
-  if(!list.length) return '<tr><td colspan="7" class="center muted" style="padding:24px">No accounts found</td></tr>';
-  return list.map(u=>`<tr><td><span class="badge b-role">${ROLE[u.role]}</span></td><td><b>${esc(u.name)}</b></td><td>${esc(u.loginId)}</td><td>${esc(u.mobile)}</td>`
-    +`<td>${u.verified?'<span class="badge b-verified">✓ Verified</span>':'<span class="badge b-unverified">Pending</span>'}</td>`
-    +`<td>${u.active?'<span class="badge b-available">Active</span>':'<span class="badge b-inactive">Inactive</span>'}</td>`
-    +`<td><button class="btn btn-sm btn-outline" onclick="openResetPwd('${u.id}')">Reset Pwd</button> <button class="btn btn-sm btn-outline" onclick="toggleVerify('${u.id}')">${u.verified?'Unverify':'Verify'}</button> <button class="btn btn-sm ${u.active?'btn-danger':'btn-success'}" onclick="toggleActive('${u.id}')">${u.active?'Deactivate':'Activate'}</button></td></tr>`).join('');
-}
-function vAdminAccounts(){
-  return `<div class="section-title">Accounts</div>`
-  +`<div class="filter-bar"><input class="input" style="max-width:280px" placeholder="🔍 Naam / login ID / mobile" value="${esc(state.accQ||'')}" oninput="state.accQ=this.value;document.getElementById('accRows').innerHTML=accountRowsHTML()"></div>`
-  +`<div class="table-wrap"><table class="table"><thead><tr><th>Role</th><th>Name</th><th>Login ID</th><th>Mobile</th><th>Verified</th><th>Status</th><th>Actions</th></tr></thead><tbody id="accRows">${accountRowsHTML()}</tbody></table></div>`;
-}
-function adminRefRowsHTML(){
-  const f = state.adminRefs;
-  let list = db.referrals.slice().sort((a,b)=>b.updatedAt-a.updatedAt);
-  const q = (f.q||'').toLowerCase();
-  if(q) list = list.filter(r=>r.refNo.toLowerCase().includes(q) || r.patient.name.toLowerCase().includes(q));
-  if(f.status !== 'all') list = list.filter(r=>r.status === f.status);
-  if(f.emergency === 'yes') list = list.filter(r=>r.emergency);
-  if(f.category !== 'all') list = list.filter(r=>r.problemCategory === f.category);
-  if(!list.length) return '<tr><td colspan="9" class="center muted" style="padding:24px">No referrals found</td></tr>';
-  return list.map(r=>{
-    const rd = userById(r.ruralDoctorId), sp = userById(r.specialistId);
-    return `<tr><td><b>${esc(r.refNo)}</b></td><td>${esc(r.patient.name)}<div class="muted small">${esc(r.patient.mobile)}</div></td><td>${cat(r.problemCategory).icon} ${esc(cat(r.problemCategory).label)}</td><td>${esc(rd?rd.name:'—')}</td><td>${esc(sp?sp.name:'—')}</td><td>${statusBadge(r.status)}</td><td>${r.emergency?emgBadge():'<span class="muted">—</span>'}</td><td>${fmtD(r.createdAt)}</td><td><button class="btn btn-sm btn-outline" onclick="openReferralModal('${r.id}')">View</button></td></tr>`;
-  }).join('');
-}
-function vAdminRefs(){
-  const f = state.adminRefs;
-  const catOpts = '<option value="all">Saari problems</option>' + CATEGORIES.map(c=>`<option value="${c.key}" ${f.category===c.key?'selected':''}>${c.label}</option>`).join('');
-  const statusOpts = '<option value="all">Saare status</option>' + Object.keys(STATUS).map(k=>`<option value="${k}" ${f.status===k?'selected':''}>${STATUS[k].label}</option>`).join('');
-  return `<div class="section-title">Saare Referrals (Monitor)</div>`
-  +`<div class="filter-bar"><input class="input" style="min-width:200px" placeholder="🔍 Ref no / patient naam" value="${esc(f.q)}" oninput="state.adminRefs.q=this.value;document.getElementById('adminRefRows').innerHTML=adminRefRowsHTML()">`
-  +`<select class="input" onchange="state.adminRefs.status=this.value;document.getElementById('adminRefRows').innerHTML=adminRefRowsHTML()">${statusOpts}</select>`
-  +`<select class="input" onchange="state.adminRefs.emergency=this.value;document.getElementById('adminRefRows').innerHTML=adminRefRowsHTML()"><option value="all">Emergency: All</option><option value="yes" ${f.emergency==='yes'?'selected':''}>🚨 Emergency only</option></select>`
-  +`<select class="input" onchange="state.adminRefs.category=this.value;document.getElementById('adminRefRows').innerHTML=adminRefRowsHTML()">${catOpts}</select></div>`
-  +`<div class="table-wrap"><table class="table"><thead><tr><th>Ref No</th><th>Patient</th><th>Problem</th><th>Rural Doctor</th><th>Specialist</th><th>Status</th><th>Emergency</th><th>Date</th><th>View</th></tr></thead><tbody id="adminRefRows">${adminRefRowsHTML()}</tbody></table></div>`;
-}
 
-// ======================= ADMIN ACTIONS =======================
-function genLoginId(){
-  const name = (document.getElementById('ufName').value || 'doctor').replace(/[^a-zA-Z]/g,'').toLowerCase().slice(0,6) || 'doc';
-  let lid;
-  do { lid = name + String(Math.floor(10 + Math.random()*90)); } while(db.users.some(u=>u.loginId.toLowerCase() === lid.toLowerCase()));
-  document.getElementById('ufLogin').value = lid;
-}
-function genPassword(){
-  const c = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
-  let p = '';
-  for(let i=0;i<8;i++) p += c[Math.floor(Math.random()*c.length)];
-  return p;
-}
-function openUserForm(role, id){
-  const u = id ? userById(id) : null;
-  const roleLabel = role === 'rural' ? 'Rural Doctor' : 'Specialist Doctor';
-  const specOpts = CATEGORIES.map(c=>`<option value="${c.key}" ${u&&u.specialty===c.key?'selected':''}>${c.spec} (${c.specialty})</option>`).join('');
-  const hospOpts = '<option value="">— Select Hospital —</option>' + db.hospitals.map(h=>`<option value="${h.id}" ${u&&u.hospitalId===h.id?'selected':''}>${esc(h.name)}, ${esc(h.city)}</option>`).join('');
-  const specFields = role === 'specialist' ? `
-    <div class="form-row"><label class="label">Specialty *</label><select class="input" id="ufSpec">${specOpts}</select></div>
-    <div class="form-row"><label class="label">Experience (years)</label><input class="input" id="ufExp" type="number" min="0" value="${u?u.experience:0}"></div>
-    <div class="form-row"><label class="label">Hospital</label><select class="input" id="ufHosp">${hospOpts}</select></div>
-    <div class="form-row"><label class="label">City</label><input class="input" id="ufCity" value="${esc(u?u.city:'')}"></div>
-    <div class="form-row"><label class="label">Availability</label><select class="input" id="ufAvail">
-      <option ${u&&u.availability==='Available'?'selected':''}>Available</option>
-      <option ${u&&u.availability==='On Call'?'selected':''}>On Call</option>
-      <option ${u&&u.availability==='Busy'?'selected':''}>Busy</option></select></div>` : '';
-  openModal(`
-  <div class="modal-head"><div class="modal-title">${u?'Edit':'Add'} ${roleLabel}</div><button class="modal-x" onclick="closeModal()">✕</button></div>
-  <div id="ufErr"></div>
-  <div class="form-grid">
-    <div class="form-row"><label class="label">Doctor Name <span class="req">*</span></label><input class="input" id="ufName" value="${esc(u?u.name:'')}"></div>
-    <div class="form-row"><label class="label">Qualification <span class="req">*</span></label><input class="input" id="ufQual" value="${esc(u?u.qualification:'')}" placeholder="e.g. MD, MS, BAMS"></div>
-    <div class="form-row"><label class="label">Clinic / Hospital Address <span class="req">*</span></label><input class="input" id="ufAddr" value="${esc(u?u.address:'')}"></div>
-    <div class="form-row"><label class="label">Mobile Number <span class="req">*</span></label><input class="input" id="ufMobile" value="${esc(u?u.mobile:'')}" placeholder="10 digit mobile number"></div>
-    <div class="form-row"><label class="label">Medical Registration No. <span class="muted">(optional)</span></label><input class="input" id="ufReg" value="${esc(u?u.regNo:'')}"></div>
-    <div class="form-row"><label class="label">Email <span class="muted">(optional)</span></label><input class="input" id="ufEmail" value="${esc(u?u.email:'')}"></div>
-    ${specFields}
-  </div>
-  <div class="form-grid">
-    <div class="form-row"><label class="label">Login ID ${u?'(locked)':'<span class="req">*</span>'}</label><div class="flex gap8"><input class="input" id="ufLogin" ${u?'disabled':''} value="${esc(u?u.loginId:'')}">${u?'':'<button class="btn btn-outline" onclick="genLoginId()">Generate</button>'}</div></div>
-    <div class="form-row"><label class="label">Password ${u?'<span class="muted">(blank = unchanged)</span>':'<span class="req">*</span>'}</label><div class="flex gap8"><input class="input" id="ufPass" value="${u?'':genPassword()}">${u?'':'<button class="btn btn-outline" onclick="document.getElementById(\'ufPass\').value=genPassword()">Generate</button>'}</div></div>
-  </div>
-  <div class="flex gap12 wrap mb16">
-    <label class="flex gap8 centeralign" style="font-size:13px"><input type="checkbox" id="ufVerified" ${u&&u.verified?'checked':''} style="width:16px;height:16px;accent-color:var(--primary)"> Verified</label>
-    <label class="flex gap8 centeralign" style="font-size:13px"><input type="checkbox" id="ufActive" ${!u||u.active?'checked':''} style="width:16px;height:16px;accent-color:var(--primary)"> Active</label>
-  </div>
-  <button class="btn btn-primary btn-block" onclick="saveUser('${role}',${id?`'${id}'`:'null'})">Save</button>`, true);
-}
-function saveUser(role, id){
-  const g = i => document.getElementById(i);
-  const name = g('ufName').value.trim();
-  const qual = g('ufQual').value.trim();
-  const addr = g('ufAddr').value.trim();
-  const mobile = g('ufMobile').value.trim();
-  const reg = g('ufReg').value.trim();
-  const email = g('ufEmail').value.trim();
-  const login = g('ufLogin').value.trim();
-  const pass = g('ufPass').value;
-  const verified = g('ufVerified').checked;
-  const active = g('ufActive').checked;
-  const errs = [];
-  if(!name) errs.push('Doctor Name is mandatory');
-  if(!qual) errs.push('Qualification is mandatory');
-  if(!addr) errs.push('Clinic/Hospital Address is mandatory');
-  if(!validMobile(mobile)) errs.push('Invalid mobile number (10 digits required)');
-  if(!login) errs.push('Login ID is mandatory');
-  if(!id && !pass) errs.push('Password is mandatory');
-  if(db.users.some(u=>u.loginId.toLowerCase()===login.toLowerCase() && u.id!==id)) errs.push('This Login ID is already taken');
-  if(errs.length){ g('ufErr').innerHTML = '<div class="err-box">'+errs.join('<br>')+'</div>'; return; }
-  if(id){
-    const u = userById(id);
-    u.name=name; u.qualification=qual; u.address=addr; u.mobile=mobile; u.regNo=reg; u.email=email;
-    u.verified=verified; u.active=active;
-    if(role==='specialist'){ u.specialty=g('ufSpec').value; u.experience=Number(g('ufExp').value)||0; u.hospitalId=g('ufHosp').value; u.city=g('ufCity').value.trim(); u.availability=g('ufAvail').value; }
-    if(pass) u.password=pass;
-    saveDB(); closeModal(); render(); toast('Doctor updated','success');
-  } else {
-    const u = {id:uid('u'), role:role, name:name, qualification:qual, address:addr, mobile:mobile, regNo:reg, email:email, loginId:login, password:pass, verified:verified, active:active, createdAt:now()};
-    if(role==='specialist'){ u.specialty=g('ufSpec').value; u.experience=Number(g('ufExp').value)||0; u.hospitalId=g('ufHosp').value; u.city=g('ufCity').value.trim(); u.availability=g('ufAvail').value; }
-    db.users.push(u);
-    saveDB(); closeModal(); render(); toast('Account created','success');
-    openCredModal(u);
-  }
-}
-function openCredModal(u){
-  openModal(`
-  <div class="modal-head"><div class="modal-title">Account created ✅</div><button class="modal-x" onclick="closeModal()">✕</button></div>
-  <p class="mb16">Share the <b>Login ID</b> and <b>Password</b> below with the doctor. The doctor logs in with these — no OTP.</p>
-  <div class="review-box">
-    <div class="kv"><b>Doctor</b><span>${esc(u.name)}</span></div>
-    <div class="kv"><b>Login ID</b><span><b id="credLid">${esc(u.loginId)}</b> <button class="btn btn-sm btn-outline" onclick="copyText(document.getElementById('credLid').textContent)">📋 Copy</button></span></div>
-    <div class="kv"><b>Password</b><span><b id="credPass">${esc(u.password)}</b> <button class="btn btn-sm btn-outline" onclick="copyText(document.getElementById('credPass').textContent)">📋 Copy</button></span></div>
-  </div>
-  <button class="btn btn-primary btn-block mt16" onclick="closeModal();render()">Done</button>`);
-}
-function openResetPwd(id){
-  const u = userById(id); if(!u) return;
-  const np = genPassword();
-  u.password = np; saveDB();
-  openModal(`
-  <div class="modal-head"><div class="modal-title">Password Reset</div><button class="modal-x" onclick="closeModal()">✕</button></div>
-  <p class="mb8">${esc(u.name)} New password for ${esc(u.name)} (${esc(u.loginId)}):</p>
-  <div class="review-box flex between centeralign"><b style="font-size:18px" id="npText">${np}</b><button class="btn btn-sm btn-outline" onclick="copyText(document.getElementById('npText').textContent)">📋 Copy</button></div>
-  <p class="muted small mt8">Share this new password with the doctor. The old password will stop working.</p>
-  <button class="btn btn-primary btn-block mt16" onclick="closeModal();render()">Done</button>`);
-}
-function toggleVerify(id){
-  const u = userById(id); if(!u) return;
-  u.verified = !u.verified; saveDB(); render();
-  toast(u.verified ? 'Doctor verified' : 'Verification removed', 'success');
-}
-function toggleActive(id){
-  const u = userById(id); if(!u) return;
-  if(u.active && !confirm('Deactivate ' + u.name + '? They will not be able to log in.')) return;
-  u.active = !u.active; saveDB(); render();
-  toast(u.active ? 'Account activated' : 'Account deactivated');
-}
-function openHospForm(id){
-  const h = id ? hospById(id) : null;
-  openModal(`
-  <div class="modal-head"><div class="modal-title">${h?'Edit':'Add'} Hospital</div><button class="modal-x" onclick="closeModal()">✕</button></div>
-  <div id="hfErr"></div>
-  <div class="form-row"><label class="label">Hospital Name <span class="req">*</span></label><input class="input" id="hfName" value="${esc(h?h.name:'')}"></div>
-  <div class="form-grid">
-    <div class="form-row"><label class="label">City <span class="req">*</span></label><input class="input" id="hfCity" value="${esc(h?h.city:'')}"></div>
-    <div class="form-row"><label class="label">Address</label><input class="input" id="hfAddr" value="${esc(h?h.address:'')}"></div>
-  </div>
-  <button class="btn btn-primary btn-block" onclick="saveHospital(${h?`'${h.id}'`:'null'})">Save</button>`);
-}
-function saveHospital(id){
-  const name = document.getElementById('hfName').value.trim();
-  const city = document.getElementById('hfCity').value.trim();
-  const addr = document.getElementById('hfAddr').value.trim();
-  if(!name || !city){ document.getElementById('hfErr').innerHTML = '<div class="err-box">Hospital naam aur city mandatory hain.</div>'; return; }
-  if(id){ const h = hospById(id); h.name=name; h.city=city; h.address=addr; }
-  else db.hospitals.push({id:uid('h'), name:name, city:city, address:addr});
-  saveDB(); closeModal(); render(); toast('Hospital saved','success');
-}
-function deleteHospital(id){
-  if(db.users.some(u=>u.hospitalId===id)){ toast('Cannot delete — doctors are linked to this hospital.','error'); return; }
-  if(!confirm('Delete this hospital?')) return;
-  db.hospitals = db.hospitals.filter(h=>h.id!==id);
-  saveDB(); render(); toast('Hospital deleted');
-}
-// ======================= RURAL DOCTOR VIEWS =======================
-function ruralViewHTML(v){
-  switch(v){
-    case 'new': return vNewRef();
-    case 'my': return vMyRefs();
-    case 'specs': return vSpecs();
-    case 'history': return vHistory();
-    case 'profile': return vProfileHTML();
-    default: return vRuralDash();
-  }
-}
-function refCardHTML(r, role){
-  const c = cat(r.problemCategory);
-  const other = role==='rural' ? userById(r.specialistId) : userById(r.ruralDoctorId);
-  const otherLabel = role==='rural' ? 'Specialist' : 'Rural Doctor';
-  return `<div class="ref-card" onclick="openReferralModal('${r.id}')">
-   <div class="ref-top"><span class="ref-no">${esc(r.refNo)}</span><span class="flex gap6 centeralign">${statusBadge(r.status)}${r.emergency?emgBadge():''}</span></div>
-   <div class="ref-patient">${esc(r.patient.name)}</div>
-   <div class="ref-sub">${c.icon} ${esc(c.label)}</div>
-   <div class="ref-sub">${otherLabel}: <b>${esc(other?other.name:'—')}</b></div>
-   <div class="ref-foot"><span class="muted small">📅 ${fmtD(r.createdAt)}</span></div>
-  </div>`;
-}
-function vRuralDash(){
-  const u = currentUser();
-  return `<div class="twobtn-wrap">
-   <div class="hello">Welcome, ${esc(u.name)} 👋</div>
-   <button class="bigbtn new" onclick="go('new')">➕ New Refer</button>
-   <button class="bigbtn old" onclick="go('my')">📄 Old Refer</button>
-  </div>`;
-}
-function vMyRefs(){
-  const u = currentUser();
-  const mine = db.referrals.filter(r=>r.ruralDoctorId===u.id).sort((a,b)=>b.updatedAt-a.updatedAt);
-  return `<div class="flex between centeralign wrap gap12 mb16"><div class="section-title" style="margin:0">Old Refers (${mine.length})</div><button class="btn btn-primary btn-sm" onclick="go('new')">＋ New Refer</button></div>`
-  +(mine.length ? '<div class="grid grid-3">'+mine.map(r=>refCardHTML(r,'rural')).join('')+'</div>' : '<div class="empty"><div class="ic">📭</div>No referrals yet. Tap <b>New Refer</b> above.</div>');
-}
-function specCardHTML(s, mode){
-  const h = hospById(s.hospitalId);
-  const av = s.availability==='Available' ? 'b-available' : (s.availability==='On Call' ? 'b-oncall' : 'b-busy');
-  const sel = mode==='wizard' && state.draft && state.draft.specialistId===s.id;
-  const action = mode==='wizard'
-    ? `<button class="btn btn-sm ${sel?'btn-success':'btn-primary'}" onclick="pickSpecialist('${s.id}')">${sel?'✓ Selected':'Select'}</button>`
-    : `<button class="btn btn-sm btn-primary" onclick="referTo('${s.id}')">Refer</button>`;
-  return `<div class="spec-card ${sel?'selected':''}">
-   <div class="spec-top"><div><div class="spec-name">${esc(s.name)}</div><div class="spec-q">${esc(s.qualification)}</div></div><span class="badge b-role">${cat(s.specialty).spec}</span></div>
-   <div class="spec-meta">
-     <span>🏥 ${esc(h?h.name:(s.address||'—'))}</span>
-     <span>📍 ${esc(s.city||'—')}</span>
-     <span>⏳ ${s.experience} yrs experience</span>
-   </div>
-   <div class="avail-row"><span class="badge ${av}">${esc(s.availability)}</span>${s.verified?'<span class="badge b-verified">✓ Verified</span>':'<span class="badge b-unverified">Verification Pending</span>'}</div>
-   <div class="spec-actions">${action}</div>
-  </div>`;
-}
-function specsGridHTML(){
-  const f = state.specFilter;
-  const q = (f.q||'').toLowerCase();
-  let list = db.users.filter(u=>u.role==='specialist' && u.active);
-  if(f.cat!=='all') list = list.filter(u=>u.specialty===f.cat);
-  if(f.city!=='all') list = list.filter(u=>u.city===f.city);
-  if(f.avail!=='all') list = list.filter(u=>u.availability===f.avail);
-  if(q) list = list.filter(u=>(u.name+' '+u.qualification+' '+cat(u.specialty).spec).toLowerCase().includes(q));
-  list.sort((a,b)=>(a.availability==='Available'?0:1)-(b.availability==='Available'?0:1) || b.experience-a.experience);
-  if(!list.length) return '<div class="empty"><div class="ic">🔍</div>No specialists found. Change the filters.</div>';
-  return '<div class="grid grid-3">'+list.map(s=>specCardHTML(s,'browse')).join('')+'</div>';
-}
-function vSpecs(){
-  const f = state.specFilter;
-  const cities = [...new Set(db.users.filter(u=>u.role==='specialist').map(u=>u.city).filter(Boolean))];
-  return `<div class="section-title">Specialist Doctors</div>
-  <div class="filter-bar">
-   <input class="input" style="min-width:200px" placeholder="🔍 Naam / qualification / specialty" value="${esc(f.q)}" oninput="state.specFilter.q=this.value;document.getElementById('specsGrid').innerHTML=specsGridHTML()">
-   <select class="input" onchange="state.specFilter.cat=this.value;document.getElementById('specsGrid').innerHTML=specsGridHTML()"><option value="all">All specialties</option>${CATEGORIES.map(c=>`<option value="${c.key}" ${f.cat===c.key?'selected':''}>${c.label}</option>`).join('')}</select>
-   <select class="input" onchange="state.specFilter.city=this.value;document.getElementById('specsGrid').innerHTML=specsGridHTML()"><option value="all">All cities</option>${cities.map(c=>`<option ${f.city===c?'selected':''}>${esc(c)}</option>`).join('')}</select>
-   <select class="input" onchange="state.specFilter.avail=this.value;document.getElementById('specsGrid').innerHTML=specsGridHTML()"><option value="all">Availability</option><option ${f.avail==='Available'?'selected':''}>Available</option><option ${f.avail==='On Call'?'selected':''}>On Call</option><option ${f.avail==='Busy'?'selected':''}>Busy</option></select>
-  </div>
-  <div id="specsGrid">${specsGridHTML()}</div>`;
-}
-function referTo(specId){
-  const s = userById(specId); if(!s) return;
-  state.draft = newDraft();
-  state.draft.category = s.specialty;
-  state.draft.specialistId = s.id;
-  go('new');
-}
-function vHistory(){
-  const u = currentUser();
-  const list = db.referrals.filter(r=>r.ruralDoctorId===u.id && (r.status==='completed'||r.status==='declined')).sort((a,b)=>b.updatedAt-a.updatedAt);
-  return `<div class="section-title">Referral History</div>`
-  +(list.length ? '<div class="grid grid-3">'+list.map(r=>refCardHTML(r,'rural')).join('')+'</div>' : '<div class="empty"><div class="ic">🗂️</div>No history yet.</div>');
-}
-
-// ======================= NEW REFER (plain & simple) =======================
-function newDraft(){
-  return {patient:{name:'',age:'',gender:'',mobile:'',address:''}, category:null, specialistId:null, medicalDetails:'', attachments:[], emergency:false, consent:false};
-}
-function vNewRef(){
-  if(!state.draft) state.draft = newDraft();
-  return plainFormHTML();
-}
-function plainFormHTML(){
-  const d = state.draft, p = d.patient;
-  const opts = CATEGORIES.map(c=>`<option value="${esc(c.label)}">${esc(c.label)}</option>`).join('');
-  const gbtn = (g,l)=>`<button type="button" class="gbtn ${p.gender===g?'sel':''}" onclick="pickGender('${g}', this)">${l}</button>`;
-  return `<div class="plain-form">
-   <label class="label">Patient Name <span class="req">*</span></label>
-   <input class="input big" id="pfName" value="${esc(p.name)}" oninput="state.draft.patient.name=this.value" placeholder="Patient name">
-
-   <div class="age-gender-row">
-    <div><label class="label">Age <span class="req">*</span></label>
-    <input class="input big" id="pfAge" type="number" min="0" max="120" value="${esc(p.age)}" oninput="state.draft.patient.age=this.value" placeholder="Age"></div>
-    <div><label class="label">Gender <span class="req">*</span></label>
-    <div class="gbtns">${gbtn('Male','Male')}${gbtn('Female','Female')}${gbtn('Other','Other')}</div></div>
-   </div>
-
-   <label class="label">Mobile Number <span class="req">*</span></label>
-   <input class="input big" id="pfMobile" inputmode="numeric" value="${esc(p.mobile)}" oninput="state.draft.patient.mobile=this.value" placeholder="10-digit mobile number">
-
-   <div class="opt-toggle" onclick="toggleAddr()">➕ Add Address (optional)</div>
-   <div id="addrWrap" style="display:none"><input class="input" id="pfAddr" value="${esc(p.address)}" oninput="state.draft.patient.address=this.value" placeholder="Village / city address"></div>
-
-   <label class="label" style="margin-top:14px">Illness / Problem <span class="req">*</span> <span class="muted small">(pick from dropdown or type to search)</span></label>
-   <input class="input big" id="pfDisease" list="dlDisease" value="${d.category?esc(cat(d.category).label):''}" placeholder="e.g. heart, skin, bone, child..." oninput="onDiseaseInput(this)" autocomplete="off">
-   <datalist id="dlDisease">${opts}</datalist>
-   <div id="disHint" class="muted small" style="margin:4px 0 0"></div>
-
-   <div id="specSec">${d.category ? specSecHTML(d.category) : ''}</div>
-
-   <button class="btn btn-primary btn-block" style="margin-top:18px;height:50px;font-size:17px" onclick="openConfirmModal()">Send Referral</button>
-  </div>`;
-}
-function pickGender(g, btn){
-  if(!state.draft) return;
-  state.draft.patient.gender = g;
-  document.querySelectorAll('.gbtn').forEach(b=>b.classList.remove('sel'));
-  if(btn) btn.classList.add('sel');
-}
-function toggleAddr(){
-  const w = document.getElementById('addrWrap');
-  if(w) w.style.display = (w.style.display === 'block') ? 'none' : 'block';
-}
-function matchCategory(text){
-  const t = String(text||'').trim().toLowerCase();
-  if(!t) return null;
-  const c = CATEGORIES.find(c=>c.label.toLowerCase()===t || c.specialty.toLowerCase()===t || c.spec.toLowerCase()===t);
-  if(c) return c;
-  return CATEGORIES.find(c=>(c.label+' '+c.specialty+' '+c.spec).toLowerCase().includes(t)) || null;
-}
-function onDiseaseInput(inp){
-  const d = state.draft; if(!d) return;
-  const m = matchCategory(inp.value);
-  d.category = m ? m.key : null;
-  d.specialistId = null;
-  const hint = document.getElementById('disHint');
-  if(hint) hint.textContent = inp.value.trim() ? (m ? ('✓ ' + m.label + ' — related doctors listed below') : 'No illness matched — type like "heart", "skin", "bone", "child" or pick from the dropdown') : '';
-  const sec = document.getElementById('specSec');
-  if(sec) sec.innerHTML = m ? specSecHTML(m.key) : '';
-}
-function specSecHTML(catKey){
-  const d = state.draft;
-  const list = specsByCat(catKey).slice().sort((a,b)=>(a.availability==='Available'?0:1)-(b.availability==='Available'?0:1) || b.experience-a.experience);
-  let opts = '<option value="">— Select Doctor —</option>';
-  list.forEach(function(s){
-    const h = hospById(s.hospitalId);
-    opts += `<option value="${s.id}" ${d.specialistId===s.id?'selected':''}>${esc(s.name)} — ${esc(h?h.name+', ':'')}${esc(s.city||'')} (${s.experience} yrs, ${esc(s.availability)})</option>`;
-  });
-  if(!list.length) opts = '<option value="">No specialist available for this illness</option>';
-  return `<label class="label" style="margin-top:14px">Specialist Doctor <span class="req">*</span> <span class="muted small">(only ${esc(cat(catKey).spec)} shown)</span></label>
-  <select class="input big" id="specSel" onchange="onSpecPick(this.value)">${opts}</select>`;
-}
-function onSpecPick(v){
-  const d = state.draft; if(!d) return;
-  d.specialistId = v || null;
-  if(v) openConfirmModal();
-}
-function openConfirmModal(){
-  const d = state.draft; if(!d) return;
-  const miss = [];
-  if(!d.patient.name.trim()) miss.push('Name');
-  if(!validAge(d.patient.age)) miss.push('Age');
-  if(!d.patient.gender) miss.push('Gender');
-  if(!validMobile(d.patient.mobile)) miss.push('Mobile (10 digits)');
-  if(!d.category) miss.push('Illness');
-  if(!d.specialistId) miss.push('Specialist Doctor');
-  if(miss.length){ toast('Please fill: ' + miss.join(', '), 'error'); return; }
-  const sp = userById(d.specialistId);
-  const c = cat(d.category);
-  const h = sp ? hospById(sp.hospitalId) : null;
-  openModal(`
-  <div class="modal-head"><div class="modal-title">Confirmation</div><button class="modal-x" onclick="closeModal()">✕</button></div>
-  <div class="review-box">
-    <div class="kv"><b>Patient</b><span>${esc(d.patient.name)}</span></div>
-    <div class="kv"><b>Age / Gender</b><span>${esc(d.patient.age)} / ${esc(d.patient.gender)}</span></div>
-    <div class="kv"><b>Mobile</b><span>${esc(normMobile(d.patient.mobile))}</span></div>
-    ${d.patient.address ? `<div class="kv"><b>Address</b><span>${esc(d.patient.address)}</span></div>` : ''}
-    <div class="kv"><b>Illness</b><span>${c.icon} ${esc(c.label)}</span></div>
-    <div class="kv"><b>Specialist</b><span>${esc(sp.name)}${h?' — '+esc(h.name):''}</span></div>
-  </div>
-  <label class="emg-chip" style="display:flex;margin-top:12px"><input type="checkbox" id="cmEmg" ${d.emergency?'checked':''}> 🚨 Emergency</label>
-  <div class="opt-toggle" onclick="toggleCmExtra()">➕ Medical details / reports (optional)</div>
-  <div id="cmExtra" style="display:none">
-    <textarea class="input" id="cmDetails" placeholder="Symptoms, previous treatment..." oninput="state.draft.medicalDetails=this.value">${esc(d.medicalDetails)}</textarea>
-    <div style="margin-top:8px"><input type="file" multiple style="font-size:13px" onchange="draftFiles(this)"></div>
-    <div id="cmAtts" style="margin-top:6px">${cmAttsHTML()}</div>
-  </div>
-  <label class="flex gap8 centeralign" style="margin-top:14px;font-size:14px;cursor:pointer"><input type="checkbox" id="cmConsent" ${d.consent?'checked':''} style="width:16px;height:16px;accent-color:var(--primary)"> <span><b>Patient consent</b> given — these details will be shared with the specialist doctor <span class="req">*</span></span></label>
-  <div class="flex gap8" style="margin-top:14px">
-    <button class="btn btn-outline" style="flex:1" onclick="closeModal()">Cancel</button>
-    <button class="btn btn-success" style="flex:2;height:48px;font-size:16px" onclick="sendConfirmRef()">✅ OK — Refer</button>
-  </div>`);
-}
-function cmAttsHTML(){
-  const d = state.draft;
-  if(!d || !d.attachments.length) return '<span class="muted small">No reports attached.</span>';
-  return d.attachments.map((a,i)=>`<div class="att-item"><span>📎 ${esc(a.name)} <span class="muted small">(${fmtSize(a.size)})</span></span><button class="btn btn-sm btn-outline" onclick="removeAttachment(${i})">Remove</button></div>`).join('');
-}
-function toggleCmExtra(){
-  const el = document.getElementById('cmExtra');
-  if(el) el.style.display = (el.style.display === 'block') ? 'none' : 'block';
-}
-function sendConfirmRef(){
-  const d = state.draft; if(!d) return;
-  const cb = document.getElementById('cmConsent');
-  const ta = document.getElementById('cmDetails');
-  const em = document.getElementById('cmEmg');
-  d.consent = cb ? cb.checked : d.consent;
-  d.medicalDetails = ta ? ta.value.trim() : d.medicalDetails;
-  d.emergency = em ? em.checked : d.emergency;
-  if(!d.consent){ toast('Patient consent is required','error'); return; }
-  submitReferral();
-}
-function draftFiles(inp){
-  const d = state.draft; if(!d) return;
-  const files = Array.from(inp.files||[]); if(!files.length) return;
-  let pending = files.length;
-  const done = ()=>{ if(--pending===0) renderCmAtts(); };
-  files.forEach(f=>{
-    const meta = {name:f.name, size:f.size, type:f.type||'', dataUrl:null};
-    if(f.size <= 250*1024){
-      const rd = new FileReader();
-      rd.onload = ()=>{ meta.dataUrl = rd.result; d.attachments.push(meta); done(); };
-      rd.readAsDataURL(f);
-    } else { d.attachments.push(meta); done(); }
-  });
-}
-function renderCmAtts(){
-  const el = document.getElementById('cmAtts');
-  if(el) el.innerHTML = cmAttsHTML();
-}
-function removeAttachment(i){
-  if(state.draft) state.draft.attachments.splice(i,1);
-  renderCmAtts();
-}
-function submitReferral(){
-  const d = state.draft; if(!d){ toast('Please fill the form first','error'); return; }
-  if(!d.specialistId){ toast('Select a specialist doctor','error'); return; }
-  const u = currentUser();
-  const c = cat(d.category);
-  const sp = userById(d.specialistId);
-  const ref = {
-    id:uid('ref'), refNo:nextRefNo(), ruralDoctorId:u.id, specialistId:d.specialistId,
-    patient:{name:d.patient.name.trim(), age:Number(d.patient.age), gender:d.patient.gender, mobile:normMobile(d.patient.mobile), address:d.patient.address.trim()},
-    problemCategory:d.category, medicalDetails:d.medicalDetails, attachments:d.attachments,
-    emergency:!!d.emergency, consent:!!d.consent, consentAt:now(), status:'pending',
-    appointment:null, clinical:null, requestInfoMessage:'', declineReason:'', infoReplies:[],
-    timeline:[{status:'submitted', note:'Referral sent to '+sp.name+' ('+c.spec+')', by:u.name, at:now()}],
-    createdAt:now(), updatedAt:now()
-  };
-  db.referrals.unshift(ref);
-  notify(d.specialistId, d.emergency?'🚨 Emergency referral received':'New referral received', ref.patient.name+' — '+c.label+'. Ref: '+ref.refNo, d.emergency?'emergency':'referral_new', ref.id);
-  saveDB();
-  state.draft = null;
-  closeModal();
-  toast('Referred ✅ '+ref.refNo+' — see Old Refers','success');
-  go('my');
-}
-
-// ======================= SPECIALIST VIEWS =======================
-function specViewHTML(v){
-  switch(v){
-    case 'inbox': return vSpecInbox();
-    case 'profile': return vProfileHTML();
-    default: return vSpecDash();
-  }
-}
-function vSpecDash(){
-  const mine = db.referrals.filter(r=>r.specialistId===currentUser().id);
-  const s = refStats(mine);
-  const recent = mine.slice().sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,5);
-  const emg = mine.filter(r=>r.emergency);
-  return `<div class="grid grid-4 mb16">`
-  +statCard('📨','bg-teal',s.pending,'Nayi / Pending')
-  +statCard('✅','bg-green',s.completed,'Completed')
-  +statCard('📅','bg-blue',s.accepted,'Appointments')
-  +statCard('🚨','bg-red',s.emergency,'Emergency')
-  +`</div>`
-  +`<div class="card mb16"><div class="section-title">🚨 Emergency Referrals</div>${emg.length ? '<div class="grid grid-3">'+emg.map(r=>refCardHTML(r,'specialist')).join('')+'</div>' : '<div class="muted small">No emergency referrals.</div>'}</div>`
-  +`<div class="card"><div class="section-title">Recent Referrals</div>${recent.length ? '<div class="grid grid-3">'+recent.map(r=>refCardHTML(r,'specialist')).join('')+'</div>' : '<div class="empty"><div class="ic">📭</div>No referrals yet.</div>'}</div>`;
-}
-function inboxRowsHTML(){
-  const u = currentUser();
-  const tab = state.inboxTab;
-  let list = db.referrals.filter(r=>r.specialistId===u.id).sort((a,b)=>b.updatedAt-a.updatedAt);
-  if(tab==='emergency') list = list.filter(r=>r.emergency);
-  else if(tab!=='all') list = list.filter(r=>r.status===tab);
-  if(!list.length) return '<div class="empty"><div class="ic">📭</div>No referrals in this tab.</div>';
-  return '<div class="grid grid-3">'+list.map(r=>refCardHTML(r,'specialist')).join('')+'</div>';
-}
-function vSpecInbox(){
-  const mine = db.referrals.filter(r=>r.specialistId===currentUser().id);
-  const s = refStats(mine);
-  const tab = (k,l,cnt)=>`<div class="tab ${state.inboxTab===k?'active':''}" onclick="state.inboxTab='${k}';render()">${l}${cnt!=null?`<span class="cnt">${cnt}</span>`:''}</div>`;
-  return `<div class="section-title">Referrals Received</div>`
-  +`<div class="tabs">${tab('all','All',mine.length)}${tab('pending','New / Pending',s.pending)}${tab('emergency','🚨 Emergency',s.emergency)}${tab('accepted','Accepted',s.accepted)}${tab('need_info','Info Required',s.need_info)}${tab('completed','Completed',s.completed)}${tab('declined','Declined',s.declined)}</div>`
-  +`<div id="inboxRows">${inboxRowsHTML()}</div>`;
-}
-
-// ======================= PROFILE =======================
-function vProfileHTML(){
-  const u = currentUser();
-  let rows = '';
-  if(u.role==='rural'){
-    rows = `<div class="kv"><b>Qualification</b><span>${esc(u.qualification)}</span></div>
-    <div class="kv"><b>Clinic / Hospital Address</b><span>${esc(u.address)}</span></div>
-    <div class="kv"><b>Mobile</b><span>${esc(u.mobile)}</span></div>
-    <div class="kv"><b>Medical Reg. No.</b><span>${esc(u.regNo||'—')}</span></div>
-    <div class="kv"><b>Email</b><span>${esc(u.email||'—')}</span></div>`;
-  } else if(u.role==='specialist'){
-    const h = hospById(u.hospitalId);
-    rows = `<div class="kv"><b>Qualification</b><span>${esc(u.qualification)}</span></div>
-    <div class="kv"><b>Specialty</b><span>${cat(u.specialty).icon} ${esc(cat(u.specialty).spec)}</span></div>
-    <div class="kv"><b>Hospital</b><span>${esc(h?h.name:'—')}</span></div>
-    <div class="kv"><b>City</b><span>${esc(u.city||'—')}</span></div>
-    <div class="kv"><b>Experience</b><span>${u.experience} years</span></div>
-    <div class="kv"><b>Availability</b><span>${esc(u.availability)}</span></div>
-    <div class="kv"><b>Mobile</b><span>${esc(u.mobile)}</span></div>`;
-  } else {
-    rows = `<div class="kv"><b>Role</b><span>Admin</span></div><div class="kv"><b>Mobile</b><span>${esc(u.mobile)}</span></div><div class="kv"><b>Email</b><span>${esc(u.email||'—')}</span></div>`;
-  }
-  return `<div class="grid grid-2">
-   <div class="card"><div class="section-title">My Profile</div>
-    <div class="flex gap12 centeralign mb16"><div class="avatar" style="width:52px;height:52px;font-size:18px">${esc(initials(u.name))}</div><div><div style="font-size:18px;font-weight:700">${esc(u.name)}</div><div class="flex gap6 mt8">${u.verified?'<span class="badge b-verified">✓ Verified Doctor</span>':'<span class="badge b-unverified">Verification Pending</span>'}</div></div></div>
-    ${rows}
-   </div>
-   <div class="card"><div class="section-title">Change Password</div>
-    <div id="pwdErr"></div>
-    <div class="form-row"><label class="label">Current Password</label><input class="input" type="password" id="cpOld"></div>
-    <div class="form-row"><label class="label">New Password</label><input class="input" type="password" id="cpNew"></div>
-    <div class="form-row"><label class="label">Confirm New Password</label><input class="input" type="password" id="cpNew2"></div>
-    <button class="btn btn-primary" onclick="changePassword()">Update Password</button>
-   </div>
-  </div>`;
-}
-function changePassword(){
-  const u = currentUser(); if(!u) return;
-  const o = document.getElementById('cpOld').value;
-  const n = document.getElementById('cpNew').value;
-  const n2 = document.getElementById('cpNew2').value;
-  const err = document.getElementById('pwdErr');
-  if(o !== u.password){ err.innerHTML = '<div class="err-box">Current password is incorrect.</div>'; return; }
-  if(n.length < 4){ err.innerHTML = '<div class="err-box">New password must be at least 4 characters.</div>'; return; }
-  if(n !== n2){ err.innerHTML = '<div class="err-box">New password and confirmation do not match.</div>'; return; }
-  u.password = n; saveDB(); err.innerHTML = ''; render(); toast('Password updated','success');
-}
-
-// ======================= REFERRAL DETAIL & ACTIONS =======================
-function openReferralModal(id){
-  const r = db.referrals.find(x=>x.id===id); if(!r) return;
-  openModal(refModalHTML(r), true);
-}
-function attHTML(list){
-  if(!list || !list.length) return '<div class="muted small">No reports.</div>';
-  return list.map(a=>{
-    const dl = a.dataUrl ? `<a class="btn btn-sm btn-outline" href="${a.dataUrl}" download="${esc(a.name)}">Download</a>` : '<span class="muted small">(file metadata)</span>';
-    return `<div class="att-item"><span>📎 ${esc(a.name)} <span class="muted small">(${fmtSize(a.size)})</span></span>${dl}</div>`;
-  }).join('');
-}
-function refModalHTML(r){
-  const u = currentUser();
-  const c = cat(r.problemCategory);
-  const rd = userById(r.ruralDoctorId), sp = userById(r.specialistId);
-  const h = sp ? hospById(sp.hospitalId) : null;
-  let b = '';
-  b += `<div class="section-title">Patient Details</div>
-   <div class="kv"><b>Name</b><span>${esc(r.patient.name)}</span></div>
-   <div class="kv"><b>Age / Gender</b><span>${esc(r.patient.age)} yrs / ${esc(r.patient.gender)}</span></div>
-   <div class="kv"><b>Mobile</b><span>${esc(r.patient.mobile)}</span></div>
-   <div class="kv"><b>Address</b><span>${esc(r.patient.address)}</span></div>
-   <div class="kv"><b>Consent</b><span>${r.consent?'✓ Patient consent taken':'—'}</span></div>
-   <div class="mt16 section-title">Problem</div>
-   <div class="kv"><b>Category</b><span>${c.icon} ${esc(c.label)} (${esc(c.specialty)})</span></div>
-   <div class="kv"><b>Details</b><span>${esc(r.medicalDetails||'—')}</span></div>
-   <div class="mt16 section-title">Reports</div>${attHTML(r.attachments)}
-   <div class="mt16 section-title">Doctors</div>
-   <div class="kv"><b>Rural Doctor</b><span>${esc(rd?rd.name:'—')}</span></div>
-   <div class="kv"><b>Specialist</b><span>${esc(sp?sp.name:'—')}${sp&&h?' — '+esc(h.name):''}</span></div>`;
-  if(r.appointment){
-    b += `<div class="mt16 section-title">Appointment Details</div>
-    <div class="kv"><b>Date</b><span>${esc(r.appointment.date)}</span></div>
-    <div class="kv"><b>Time</b><span>${esc(r.appointment.time)}</span></div>
-    <div class="kv"><b>Venue</b><span>${esc(r.appointment.venue)}</span></div>
-    <div class="kv"><b>Notes</b><span>${esc(r.appointment.notes||'—')}</span></div>`;
-  }
-  if(r.clinical){
-    b += `<div class="mt16 section-title">Consultation Summary</div>
-    <div class="kv"><b>Diagnosis</b><span>${esc(r.clinical.diagnosisSummary)}</span></div>
-    <div class="kv"><b>Prescription</b><span>${esc(r.clinical.prescription)}</span></div>
-    <div class="kv"><b>Treatment Advice</b><span>${esc(r.clinical.treatmentAdvice)}</span></div>
-    <div class="kv"><b>Follow-up</b><span>${esc(r.clinical.followUp)}</span></div>`;
-  }
-  if(r.requestInfoMessage){
-    b += `<div class="mt16 section-title">Additional Information Request</div>
-    <div class="msg sp"><span class="who">${esc(sp?sp.name:'Specialist')}</span>${esc(r.requestInfoMessage)}</div>
-    ${(r.infoReplies||[]).map(m=>`<div class="msg rd"><span class="who">${esc(m.by)}</span>${esc(m.message)}</div>`).join('')}`;
-  }
-  if(r.declineReason){
-    b += `<div class="mt16 section-title">Decline Reason</div><div class="msg rd">${esc(r.declineReason)}</div>`;
-  }
-  b += `<div class="mt16 section-title">Status Timeline</div><ul class="timeline">${r.timeline.map(t=>`<li class="tl-item"><div class="tl-status">${esc(t.status.replace(/_/g,' ').toUpperCase())}</div><div class="tl-note">${esc(t.note)}</div><div class="tl-time">${esc(t.by)} · ${fmtDT(t.at)}</div></li>`).join('')}</ul>`;
-  b += refActionsHTML(r, u);
-  return `<div class="modal-head"><div><div class="modal-title">${esc(r.refNo)}</div><div class="flex gap6 mt8">${statusBadge(r.status)}${r.emergency?emgBadge():''}</div></div><button class="modal-x" onclick="closeModal()">✕</button></div>${b}`;
-}
-function refActionsHTML(r, u){
-  if(u.role==='rural' && r.status==='need_info'){
-    return `<div class="mt16 card" style="background:#e8f2fd"><div class="section-title">Send Additional Information</div>
-    <div id="replyErr"></div>
-    <textarea class="input" id="replyMsg" placeholder="Write the information the specialist asked for..."></textarea>
-    <button class="btn btn-primary btn-sm mt8" onclick="applyReply('${r.id}')">Send Information</button></div>`;
-  }
-  if(u.role==='specialist' && r.status==='pending'){
-    return `<div class="mt16 flex gap8 wrap">
-      <button class="btn btn-success" onclick="applyQuickAccept('${r.id}')">⚡ 1-Tap Accept</button>
-      <button class="btn btn-outline" onclick="openAcceptModal('${r.id}')">📅 Accept with date/time</button>
-      <button class="btn btn-outline" onclick="openRequestModal('${r.id}')">❓ Request Info</button>
-      <button class="btn btn-danger" onclick="openDeclineModal('${r.id}')">⛔ Decline</button></div>`;
-  }
-  if(u.role==='specialist' && r.status==='accepted'){
-    return `<div class="mt16 flex gap8 wrap"><button class="btn btn-primary" onclick="openCompleteModal('${r.id}')">📝 Summary Update</button><button class="btn btn-outline" onclick="openAcceptModal('${r.id}')">📅 Appointment Edit</button></div>`;
-  }
-  if(u.role==='admin'){
-    return `<div class="mt16 flex gap8 wrap"><button class="btn btn-outline" onclick="adminSetStatusModal('${r.id}')">✏️ Status Badlein</button><button class="btn btn-danger" onclick="adminDeleteRefModal('${r.id}')">🗑 Delete Referral</button></div>`;
-  }
-  return '';
-}
-
-function adminDeleteUser(id){
-  const u = userById(id); if(!u) return;
-  if(u.role==='admin'){ toast('Admin account delete nahi ho sakta','error'); return; }
-  const cnt = db.referrals.filter(r=>r.ruralDoctorId===id || r.specialistId===id).length;
-  if(cnt>0){ toast('Is doctor ke '+cnt+' referrals hain. Pehle wo referrals manage karein, phir doctor delete hoga. Tab tak Deactivate use karein.','error'); return; }
-  openModal(`<div class="modal-head"><div class="modal-title">Doctor Delete Karein</div><button class="modal-x" onclick="closeModal()">✕</button></div>
-  <p class="muted small mb16"><b>${esc(u.name)}</b> (${esc(u.loginId)}) delete ho jayega. Ye wapas nahi aayega.</p>
-  <div class="flex gap8"><button class="btn btn-danger" onclick="applyAdminDeleteUser('${u.id}')">🗑 Haan, Delete Kar Do</button><button class="btn btn-outline" onclick="closeModal()">Cancel</button></div>`);
-}
-function applyAdminDeleteUser(id){
-  db.users = db.users.filter(x=>x.id!==id);
-  saveDB(); closeModal(); render(); toast('Doctor delete ho gaya','success');
-}
-function adminSetStatusModal(id){
-  const r = db.referrals.find(x=>x.id===id); if(!r) return;
-  const opts = Object.keys(STATUS).map(k=>`<option value="${k}" ${r.status===k?'selected':''}>${STATUS[k].label}</option>`).join('');
-  openModal(`<div class="modal-head"><div class="modal-title">Referral Status Badlein</div><button class="modal-x" onclick="closeModal()">✕</button></div>
-  <p class="muted small mb16">${esc(r.refNo)} — ${esc(r.patient.name)}<br>Naya status chunein, dono doctors ko notification jayegi.</p>
-  <div class="form-row"><label class="label">Status</label><select class="input" id="admStatus">${opts}</select></div>
-  <button class="btn btn-primary btn-block" onclick="adminApplyStatus('${r.id}')">Status Update Karo</button>`);
-}
-function adminApplyStatus(id){
-  const r = db.referrals.find(x=>x.id===id); if(!r) return;
-  const st = document.getElementById('admStatus').value;
-  r.status = st; r.updatedAt = now();
-  r.timeline.push({status:st, note:'Admin ne status badla', by:currentUser().name, at:now()});
-  notify(r.ruralDoctorId, 'Referral status update', 'Ref: '+r.refNo+' ka status ab '+STATUS[st].label+' hai (Admin dwara).', 'referral_new', r.id);
-  notify(r.specialistId, 'Referral status update', 'Ref: '+r.refNo+' ka status ab '+STATUS[st].label+' hai (Admin dwara).', 'referral_new', r.id);
-  saveDB(); closeModal(); render(); toast('Status update ho gaya','success');
-}
-function adminDeleteRefModal(id){
-  const r = db.referrals.find(x=>x.id===id); if(!r) return;
-  openModal(`<div class="modal-head"><div class="modal-title">Referral Delete Karein</div><button class="modal-x" onclick="closeModal()">✕</button></div>
-  <p class="muted small mb16"><b>${esc(r.refNo)}</b> — ${esc(r.patient.name)} ka referral hamesha ke liye delete ho jayega.</p>
-  <div class="flex gap8"><button class="btn btn-danger" onclick="applyAdminDeleteRef('${r.id}')">🗑 Haan, Delete Kar Do</button><button class="btn btn-outline" onclick="closeModal()">Cancel</button></div>`);
-}
-function applyAdminDeleteRef(id){
-  db.referrals = db.referrals.filter(x=>x.id!==id);
-  saveDB(); closeModal(); render(); toast('Referral delete ho gaya','success');
-}
-function applyQuickAccept(id){
-  const r = db.referrals.find(x=>x.id===id); if(!r) return;
-  const sp = userById(r.specialistId);
-  const h = sp ? hospById(sp.hospitalId) : null;
-  const venue = h ? h.name+', '+h.city : (sp&&sp.address ? sp.address : 'Clinic');
-  r.status = 'accepted';
-  r.appointment = {date:isoDay(now()+DAY), time:'10:00 AM', venue:venue, notes:''};
-  r.timeline.push({status:'accepted', note:'Specialist accepted (1-tap). Appointment scheduled.', by:sp?sp.name:'Specialist', at:now()});
-  r.updatedAt = now();
-  notify(r.ruralDoctorId, 'Referral accepted ✅', 'Ref: '+r.refNo+'. Appointment: '+r.appointment.date+', '+r.appointment.time+' — '+venue, 'accepted', r.id);
-  saveDB(); closeModal(); render();
-  toast('Accepted — appointment on '+r.appointment.date+', 10:00 AM','success');
-}
-function openAcceptModal(id){
-  const r = db.referrals.find(x=>x.id===id); if(!r) return;
-  const sp = userById(r.specialistId);
-  const h = sp ? hospById(sp.hospitalId) : null;
-  const ap = r.appointment || {};
-  const defDate = ap.date || isoDay(now()+DAY);
-  const defTime = ap.time || '10:00 AM';
-  const defVenue = ap.venue || (h ? h.name+', '+h.city : (sp&&sp.address ? sp.address : ''));
-  openModal(`
-  <div class="modal-head"><div class="modal-title">${r.appointment?'Edit Appointment':'Referral Accept'} — ${esc(r.refNo)}</div><button class="modal-x" onclick="closeModal()">✕</button></div>
-  <div id="accErr"></div>
-  <p class="muted small mb16">${r.appointment?'Update appointment details — the rural doctor will be notified.':'On accept, the rural doctor is notified with the appointment details.'}</p>
-  <div class="form-grid">
-   <div class="form-row"><label class="label">Appointment Date <span class="req">*</span></label><input class="input" id="accDate" type="date" value="${esc(defDate)}"></div>
-   <div class="form-row"><label class="label">Time <span class="req">*</span></label><input class="input" id="accTime" value="${esc(defTime)}"></div>
-  </div>
-  <div class="form-row"><label class="label">Venue <span class="req">*</span></label><input class="input" id="accVenue" value="${esc(defVenue)}"></div>
-  <div class="form-row"><label class="label">Notes (optional)</label><textarea class="input" id="accNotes">${esc(ap.notes||'')}</textarea></div>
-  <button class="btn btn-success btn-block" onclick="applyAccept('${id}')">${r.appointment?'Save Appointment':'Accept Referral'}</button>`);
-}
-function applyAccept(id){
-  const r = db.referrals.find(x=>x.id===id); if(!r) return;
-  const date = document.getElementById('accDate').value;
-  const time = document.getElementById('accTime').value.trim();
-  const venue = document.getElementById('accVenue').value.trim();
-  const notes = document.getElementById('accNotes').value.trim();
-  if(!date || !time || !venue){ document.getElementById('accErr').innerHTML = '<div class="err-box">Date, time and venue are required.</div>'; return; }
-  r.status = 'accepted';
-  r.appointment = {date:date, time:time, venue:venue, notes:notes};
-  r.timeline.push({status:'accepted', note:'Specialist accepted the referral. Appointment scheduled.', by:userById(r.specialistId).name, at:now()});
-  r.updatedAt = now();
-  notify(r.ruralDoctorId, 'Referral accepted ✅', 'Ref: '+r.refNo+'. Appointment: '+date+', '+time+' — '+venue, 'accepted', r.id);
-  saveDB(); closeModal(); render(); toast('Referral accepted','success');
-}
-function openRequestModal(id){
-  const r = db.referrals.find(x=>x.id===id); if(!r) return;
-  openModal(`
-  <div class="modal-head"><div class="modal-title">Additional Information Maangein</div><button class="modal-x" onclick="closeModal()">✕</button></div>
-  <p class="muted small mb16">${esc(r.refNo)} — a message will be sent to the rural doctor.</p>
-  <div id="reqErr"></div>
-  <div class="form-row"><label class="label">What information is needed? <span class="req">*</span></label><textarea class="input" id="reqMsg" placeholder="e.g. previous reports, allergies, medicine details..."></textarea></div>
-  <button class="btn btn-primary btn-block" onclick="applyRequestInfo('${id}')">Send Request</button>`);
-}
-function applyRequestInfo(id){
-  const r = db.referrals.find(x=>x.id===id); if(!r) return;
-  const msg = document.getElementById('reqMsg').value.trim();
-  if(!msg){ document.getElementById('reqErr').innerHTML = '<div class="err-box">Write a message.</div>'; return; }
-  r.status = 'need_info';
-  r.requestInfoMessage = msg;
-  r.updatedAt = now();
-  r.timeline.push({status:'need_info', note:'Specialist requested additional information.', by:userById(r.specialistId).name, at:now()});
-  notify(r.ruralDoctorId, 'Additional information requested ❓', 'Ref: '+r.refNo+' — '+msg, 'need_info', r.id);
-  saveDB(); closeModal(); render(); toast('Request sent');
-}
-function openDeclineModal(id){
-  const r = db.referrals.find(x=>x.id===id); if(!r) return;
-  openModal(`
-  <div class="modal-head"><div class="modal-title">Referral Decline Karein</div><button class="modal-x" onclick="closeModal()">✕</button></div>
-  <p class="muted small mb16">${esc(r.refNo)} — the reason will be visible to the rural doctor.</p>
-  <div id="decErr"></div>
-  <div class="form-row"><label class="label">Reason <span class="req">*</span></label><textarea class="input" id="decReason" placeholder="e.g. OPD closed, case outside my specialty..."></textarea></div>
-  <button class="btn btn-danger btn-block" onclick="applyDecline('${id}')">Decline Referral</button>`);
-}
-function applyDecline(id){
-  const r = db.referrals.find(x=>x.id===id); if(!r) return;
-  const reason = document.getElementById('decReason').value.trim();
-  if(!reason){ document.getElementById('decErr').innerHTML = '<div class="err-box">Write a reason.</div>'; return; }
-  r.status = 'declined';
-  r.declineReason = reason;
-  r.updatedAt = now();
-  r.timeline.push({status:'declined', note:'Specialist ne referral decline ki.', by:userById(r.specialistId).name, at:now()});
-  notify(r.ruralDoctorId, 'Referral declined ⛔', 'Ref: '+r.refNo+'. Reason: '+reason, 'declined', r.id);
-  saveDB(); closeModal(); render(); toast('Referral declined');
-}
-function applyReply(id){
-  const r = db.referrals.find(x=>x.id===id); if(!r) return;
-  const msg = document.getElementById('replyMsg').value.trim();
-  if(!msg){ document.getElementById('replyErr').innerHTML = '<div class="err-box">Write a message.</div>'; return; }
-  r.infoReplies.push({by:currentUser().name, message:msg, at:now()});
-  r.status = 'pending';
-  r.updatedAt = now();
-  r.timeline.push({status:'info_provided', note:'Rural doctor sent additional information.', by:currentUser().name, at:now()});
-  notify(r.specialistId, 'Additional information received 📎', 'Ref: '+r.refNo+' — the rural doctor replied.', 'referral_new', r.id);
-  saveDB(); closeModal(); render(); toast('Information sent','success');
-}
-function openCompleteModal(id){
-  const r = db.referrals.find(x=>x.id===id); if(!r) return;
-  openModal(`
-  <div class="modal-head"><div class="modal-title">Consultation Summary — ${esc(r.refNo)}</div><button class="modal-x" onclick="closeModal()">✕</button></div>
-  <p class="muted small mb16">Consultation is done. Fill the details below — the rural doctor will see all of this.</p>
-  <div id="cmpErr"></div>
-  <div class="form-row"><label class="label">Diagnosis Summary <span class="req">*</span></label><textarea class="input" id="cmpDiag"></textarea></div>
-  <div class="form-row"><label class="label">Prescription <span class="req">*</span></label><textarea class="input" id="cmpPres"></textarea></div>
-  <div class="form-row"><label class="label">Treatment Advice <span class="req">*</span></label><textarea class="input" id="cmpTreat"></textarea></div>
-  <div class="form-row"><label class="label">Follow-up Details <span class="req">*</span></label><textarea class="input" id="cmpFollow"></textarea></div>
-  <button class="btn btn-primary btn-block" onclick="applyComplete('${id}')">Save Summary</button>`);
-}
-function applyComplete(id){
-  const r = db.referrals.find(x=>x.id===id); if(!r) return;
-  const diag = document.getElementById('cmpDiag').value.trim();
-  const pres = document.getElementById('cmpPres').value.trim();
-  const treat = document.getElementById('cmpTreat').value.trim();
-  const fol = document.getElementById('cmpFollow').value.trim();
-  if(!diag || !pres || !treat || !fol){ document.getElementById('cmpErr').innerHTML = '<div class="err-box">Fill all 4 fields.</div>'; return; }
-  r.clinical = {diagnosisSummary:diag, prescription:pres, treatmentAdvice:treat, followUp:fol};
-  r.status = 'completed';
-  r.updatedAt = now();
-  r.timeline.push({status:'completed', note:'Consultation summary updated.', by:userById(r.specialistId).name, at:now()});
-  notify(r.ruralDoctorId, 'Consultation summary ready 📝', 'Ref: '+r.refNo+' — diagnosis and prescription updated.', 'completed', r.id);
-  saveDB(); closeModal(); render(); toast('Summary saved','success');
-}
-
-// ======================= Init =======================
-loadSession();
-ssGuardAdminSession();
-render();
-ssInit();
-document.addEventListener('click', e=>{
-  const p = $('#notifPanel');
-  if(p && !e.target.closest('.bell-wrap')) p.style.display = 'none';
+/* ---------- UI ---------- */
+startBtn.addEventListener("click", start);
+snapBtn.addEventListener("click", snapshot);
+recBtn.addEventListener("click", toggleRecord);
+fsBtn.addEventListener("click", () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else view.requestFullscreen().catch(() => {});
 });
-// PWA: shortcut hash routing (#new / #my) after login state load
-(function(){
-  const hh = (location.hash || '').replace('#','');
-  if(hh === 'new' || hh === 'my'){ state.view = hh; }
-})();
-// ======================= PWA: Install Prompt + Service Worker =======================
-(function () {
-  var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-  if (isStandalone) document.documentElement.classList.add('pwa-standalone');
-  var bar = document.getElementById('pwaInstallBar');
-  var iosTip = document.getElementById('pwaIosTip');
-  function isDismissed() { try { return localStorage.getItem('pwaInstallDismissed') === '1'; } catch (e) { return false; } }
-  function dismiss() {
-    try { localStorage.setItem('pwaInstallDismissed', '1'); } catch (e) {}
-    if (bar) bar.classList.remove('show');
-    if (iosTip) iosTip.classList.remove('show');
-  }
-  function isIos() {
-    return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  }
-  function showBar() {
-    if (isStandalone || isDismissed()) return;
-    // Install message Chrome me page khulte hi dikhe — BIP ka intezaar mat karo
-    if (isIos() && iosTip && !window.__pwaDeferredPrompt) { iosTip.classList.add('show'); return; }
-    if (bar) bar.classList.add('show');
-  }
-  function openInstallHelp() {
-    var h = document.getElementById('pwaHelp');
-    if (h) h.style.display = 'flex';
-  }
-  function closeInstallHelp() {
-    var h = document.getElementById('pwaHelp');
-    if (h) h.style.display = 'none';
-  }
-  window.addEventListener('pwa-install-available', showBar);
-  showBar();
-  setTimeout(showBar, 2500); // Chrome ka prompt kabhi-kabhi der se aata hai
-  var btn = document.getElementById('pwaInstallBtn');
-  if (btn) btn.addEventListener('click', function () {
-    var dp = window.__pwaDeferredPrompt;
-    if (dp) {
-      dp.prompt();
-      dp.userChoice.then(function (choice) {
-        window.__pwaDeferredPrompt = null;
-        if (bar) bar.classList.remove('show');
-        if (choice && choice.outcome === 'accepted') {
-          try { localStorage.setItem('pwaInstalled', '1'); } catch (e) {}
-        }
-      }).catch(function () {});
-      return;
-    }
-    if (navigator.install) {
-      navigator.install().then(function () { if (bar) bar.classList.remove('show'); }).catch(function () { openInstallHelp(); });
-      return;
-    }
-    openInstallHelp();
+
+qualitySel.addEventListener("change", setQuality);
+document.getElementById("bgBlur").addEventListener("input", e => {
+  bgBlur = +e.target.value;
+  document.getElementById("blurVal").textContent = bgBlur;
+  drawBackground();
+});
+document.getElementById("softness").addEventListener("input", e => {
+  aiSoft = +e.target.value;
+  document.getElementById("softVal").textContent = aiSoft;
+});
+mirrorChk.addEventListener("change", () => {
+  if (aiSeg) aiSeg.setOptions({ selfieMode: mirrorChk.checked });
+});
+
+document.querySelectorAll(".modes button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".modes button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    mode = btn.dataset.mode;
+    aiCard.style.display = mode === "ai" ? "" : "none";
+    chromaCard.style.display = mode === "chroma" ? "" : "none";
+    aiBox.style.display = mode === "ai" ? "" : "none";
+    if (mode === "ai") ensureAI();
   });
-  var helpClose = document.getElementById('pwaHelpClose');
-  if (helpClose) helpClose.addEventListener('click', closeInstallHelp);
-  var helpOk = document.getElementById('pwaHelpOk');
-  if (helpOk) helpOk.addEventListener('click', closeInstallHelp);
-  var helpOverlay = document.getElementById('pwaHelp');
-  if (helpOverlay) helpOverlay.addEventListener('click', function (e) { if (e.target === helpOverlay) closeInstallHelp(); });
-  var c1 = document.getElementById('pwaInstallClose');
-  if (c1) c1.addEventListener('click', dismiss);
-  var c2 = document.getElementById('pwaIosClose');
-  if (c2) c2.addEventListener('click', dismiss);
-  window.addEventListener('appinstalled', function () {
-    window.__pwaDeferredPrompt = null;
-    if (bar) bar.classList.remove('show');
-    if (iosTip) iosTip.classList.remove('show');
-    try { localStorage.setItem('pwaInstalled', '1'); } catch (e) {}
-    try { toast('SehatSetu install ho gaya! 🎉', 'success'); } catch (e) {}
-  });
-})();
-// PWA: service worker registration — Chrome ke install prompt ke liye zaroori (offline bhi app khulega)
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js', { scope: './' }).then(function (reg) {
-      console.log('[SehatSetu PWA] Service Worker registered, scope:', reg.scope);
-    }).catch(function (err) { console.warn('[SehatSetu PWA] SW register nahi hua:', err); });
-  });
+});
+
+const keyColorInput = document.getElementById("keyColor");
+function setKeyColor(hex){
+  keyRGB = hexToRgb(hex);
+  keyColorInput.value = hex;
+  document.querySelectorAll(".swatch").forEach(s => s.classList.toggle("active", s.dataset.color === hex));
 }
+document.querySelectorAll(".swatch").forEach(s => {
+  s.addEventListener("click", () => setKeyColor(s.dataset.color));
+});
+keyColorInput.addEventListener("input", e => setKeyColor(e.target.value));
+
+document.getElementById("tolerance").addEventListener("input", e => {
+  tolerance = +e.target.value;
+  document.getElementById("tolVal").textContent = tolerance;
+});
+document.getElementById("feather").addEventListener("input", e => {
+  feather = +e.target.value;
+  document.getElementById("featherVal").textContent = feather;
+});
+
+const bgGrid = document.getElementById("bgGrid");
+presets.forEach(p => {
+  const el = document.createElement("div");
+  el.className = "bgthumb" + (p.name === bgPreset ? " active" : "");
+  el.style.background = p.c.length === 1
+    ? p.c[0]
+    : "linear-gradient(135deg, " + p.c[0] + ", " + p.c[1] + ")";
+  el.title = p.name;
+  el.addEventListener("click", () => {
+    bgPreset = p.name; bgImage = null;
+    document.querySelectorAll(".bgthumb").forEach(t => t.classList.remove("active"));
+    el.classList.add("active");
+    drawBackground();
+  });
+  bgGrid.appendChild(el);
+});
+document.getElementById("bgFile").addEventListener("change", e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    bgImage = img; bgPreset = null;
+    document.querySelectorAll(".bgthumb").forEach(t => t.classList.remove("active"));
+    drawBackground();
+  };
+  img.src = URL.createObjectURL(f);
+});
+
+setQuality();
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a726f269be337637',t:'MTc5ODY5NTU5OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a726f269be337637',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
